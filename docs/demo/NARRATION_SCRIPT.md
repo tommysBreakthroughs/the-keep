@@ -19,4 +19,4 @@ live recordings of the real app, in real time. The words are in
 | 11 | End card | What would you keep? |
 
 The film names the competition in its first sentence and stays under three minutes.
-The narration is a synthetic voice, not a person.
+The narration is a synthetic voice (Qwen3-TTS, Apache-2.0), not a person.

@@ -1,45 +1,45 @@
 {
-  "totalSeconds": 90.87,
+  "totalSeconds": 88.68,
   "scenes": [
     {
       "id": "01-title",
-      "seconds": 8.62
+      "seconds": 8.11
     },
     {
       "id": "02-why",
-      "seconds": 9.84
+      "seconds": 9.26
     },
     {
       "id": "03-eye",
-      "seconds": 10
+      "seconds": 9.6
     },
     {
       "id": "04-memory",
-      "seconds": 6.78
+      "seconds": 6.07
     },
     {
       "id": "05-exhibition",
-      "seconds": 7.7
+      "seconds": 6.97
     },
     {
       "id": "06-fragile",
-      "seconds": 7.52
+      "seconds": 7.66
     },
     {
       "id": "07-seal",
-      "seconds": 10.97
+      "seconds": 11.11
     },
     {
       "id": "08-not-yet",
-      "seconds": 5.46
+      "seconds": 5.42
     },
     {
       "id": "09-open",
-      "seconds": 9.29
+      "seconds": 9.82
     },
     {
       "id": "10-build",
-      "seconds": 10.7
+      "seconds": 10.66
     },
     {
       "id": "11-outro",

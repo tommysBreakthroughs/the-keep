@@ -22,4 +22,5 @@ No photograph, voice note or text is sent to a model.
 **Content.** No generated images are used. The sample objects are open-access works
 (CC0) from the Art Institute of Chicago. The memories beside them are invented and
 marked "Example story" in the app. The narration in the demo video is a synthetic
-voice.
+voice, made locally with Qwen3-TTS. The narrator was described in words. No real
+person's voice was copied.

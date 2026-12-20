@@ -108,6 +108,7 @@ await other.close();
 // Leave nothing behind: the boxes made for the pictures are destroyed again.
 home.on('dialog', (dialog) => void dialog.accept());
 await home.locator('.seal-cta button').click();
+await home.locator('.seal-records li').first().waitFor();
 for (let left = await home.locator('.seal-records li').count(); left > 0; left -= 1) {
   await home.getByRole('button', { name: /^Destroy the sealed copy/ }).first().click();
   await home.waitForFunction((count) => document.querySelectorAll('.seal-records li').length === count, left - 1);

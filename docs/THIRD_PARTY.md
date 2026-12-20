@@ -52,6 +52,11 @@ interface. They are not historical claims.
 Icons are rendered from the Lucide open-source icon set at runtime. Fonts are
 served from the application bundle after installation through Fontsource.
 
+## Voice in the demo video
+
+**Qwen3-TTS 1.7B** (Qwen team, Apache License 2.0), run locally with mlx-audio. The
+narrator was designed from a written description, not from a recording of a person.
+
 ## No generated images
 
 No generative image model was used for the sample or demo. The sample content

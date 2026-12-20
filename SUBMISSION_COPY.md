@@ -8,7 +8,7 @@ Source of the Builder Center article, the project card and the video description
 - **Category:** `#personal-expression`
 - **Live app:** https://the-keep-museum.amplify.app
 - **Code:** https://github.com/tommysBreakthroughs/the-keep
-- **Video:** VIDEO_LINK
+- **Video:** https://youtu.be/uvTGHiL7DWE
 
 **Short description**
 
@@ -97,7 +97,7 @@ It runs on the AWS free plan, so it costs $0 today. The app also has hard limits
 
 - Live app: https://the-keep-museum.amplify.app
 - Code: https://github.com/tommysBreakthroughs/the-keep
-- Video: VIDEO_LINK
+- Video: https://youtu.be/uvTGHiL7DWE
 - Category: #personal-expression
 
 ## How AI was used

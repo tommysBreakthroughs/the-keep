@@ -374,6 +374,16 @@ for (const [index, { id, voice }] of segments.entries()) {
   clips.push({ id, ...(await film(id, scene.actor.page, seconds, () => scene.action(scene.actor, seconds * 1000), overlay)) });
   await scene.after?.(scene.actor);
 }
+
+// Leave nothing behind: the boxes made for the film are destroyed again.
+const desk = keeper.page;
+await desk.getByRole('button', { name: 'Done' }).click();
+await desk.locator('.seal-cta button').click();
+await desk.locator('.seal-records li').first().waitFor();
+for (let left = await desk.locator('.seal-records li').count(); left > 0; left -= 1) {
+  await desk.getByRole('button', { name: /^Destroy the sealed copy/ }).first().click();
+  await desk.waitForFunction((count) => document.querySelectorAll('.seal-records li').length === count, left - 1);
+}
 await browser.close();
 if (rehearse) process.exit(0);
 
