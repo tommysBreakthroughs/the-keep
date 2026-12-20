@@ -1,38 +1,49 @@
-[
-  {
-    "id": "01-title",
-    "duration": 8.508345
-  },
-  {
-    "id": "02-why",
-    "duration": 9.791247
-  },
-  {
-    "id": "03-ritual",
-    "duration": 9.485669
-  },
-  {
-    "id": "04-eye",
-    "duration": 11.258231
-  },
-  {
-    "id": "05-private",
-    "duration": 9.19161
-  },
-  {
-    "id": "06-exhibition",
-    "duration": 7.788571
-  },
-  {
-    "id": "07-catalogue",
-    "duration": 13.343764
-  },
-  {
-    "id": "08-build",
-    "duration": 14.15288
-  },
-  {
-    "id": "09-outro",
-    "duration": 1.732154
-  }
-]
+{
+  "totalSeconds": 90.87,
+  "scenes": [
+    {
+      "id": "01-title",
+      "seconds": 8.62
+    },
+    {
+      "id": "02-why",
+      "seconds": 9.84
+    },
+    {
+      "id": "03-eye",
+      "seconds": 10
+    },
+    {
+      "id": "04-memory",
+      "seconds": 6.78
+    },
+    {
+      "id": "05-exhibition",
+      "seconds": 7.7
+    },
+    {
+      "id": "06-fragile",
+      "seconds": 7.52
+    },
+    {
+      "id": "07-seal",
+      "seconds": 10.97
+    },
+    {
+      "id": "08-not-yet",
+      "seconds": 5.46
+    },
+    {
+      "id": "09-open",
+      "seconds": 9.29
+    },
+    {
+      "id": "10-build",
+      "seconds": 10.7
+    },
+    {
+      "id": "11-outro",
+      "seconds": 4
+    }
+  ]
+}

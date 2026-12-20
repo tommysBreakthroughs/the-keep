@@ -14,10 +14,9 @@ export default defineConfig({
     permissions: ['microphone']
   },
   projects: [{ name: 'chrome', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } } }],
-  webServer: {
-    command: 'npm run preview',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: true,
-    timeout: 120_000
-  }
+  // The built site plus the real shelf server, with an in-memory store instead of S3.
+  webServer: [
+    { command: 'npm run preview', url: 'http://127.0.0.1:4173', reuseExistingServer: false, timeout: 120_000 },
+    { command: 'npm run shelf', port: 4174, reuseExistingServer: false, timeout: 30_000 }
+  ]
 });

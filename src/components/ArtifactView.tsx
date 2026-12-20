@@ -5,6 +5,7 @@ import { objectDateLine, objectOrdinal, storyParagraphs } from '../lib/museum';
 export function ArtifactView({
   artifact,
   index,
+  isLast,
   editable,
   onEdit,
   onRemove,
@@ -12,6 +13,7 @@ export function ArtifactView({
 }: {
   artifact: Artifact;
   index: number;
+  isLast: boolean;
   editable: boolean;
   onEdit: () => void;
   onRemove: () => void;
@@ -76,7 +78,7 @@ export function ArtifactView({
             <button type="button" className="icon-button" onClick={() => onMove(-1)} disabled={index === 0} aria-label={`Move ${artifact.name} up`}>
               <ArrowUp size={15} aria-hidden="true" />
             </button>
-            <button type="button" className="icon-button" onClick={() => onMove(1)} aria-label={`Move ${artifact.name} down`}>
+            <button type="button" className="icon-button" onClick={() => onMove(1)} disabled={isLast} aria-label={`Move ${artifact.name} down`}>
               <ArrowDown size={15} aria-hidden="true" />
             </button>
             <button type="button" className="text-button text-button-danger" onClick={onRemove}>

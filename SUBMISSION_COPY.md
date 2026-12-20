@@ -1,219 +1,106 @@
-# AWS Amplify Your Ideas — submission copy
+# Submission text
 
-Replace every bracketed placeholder with the owner's public link before
-submitting. This file is a ready-to-paste drafting source, not a submission that
-has already been made.
+Source of the Builder Center article, the project card and the video description.
 
-## Project fields
+## Project card
 
-- **Project title:** The Keep — a private museum of what you keep
-- **Category tag (choose exactly one):** `#personal-expression`
-- **Live Amplify URL:** https://the-keep-museum.amplify.app
-- **Public GitHub repository:** https://github.com/tommysBreakthroughs/the-keep
-- **Demo video:** https://youtu.be/p-zA_3hmOfA
-- **Builder Center article:** [PUBLISHED ARTICLE URL — this file contains the article text]
+- **Title:** The Keep — a private museum of what you keep
+- **Category:** `#personal-expression`
+- **Live app:** https://the-keep-museum.amplify.app
+- **Code:** https://github.com/tommysBreakthroughs/the-keep
+- **Video:** VIDEO_LINK
 
-**Short description (project card):**
+**Short description**
 
-The Keep is a local-first museum for the small things you would rescue from a
-flood. Photograph one to seven objects, name them, and write down the memory
-that makes them yours. The app turns your cabinet into an exhibition, a
-print-ready catalogue, and a self-contained HTML file you can keep or send. No
-account, no upload, no tracking. Image labels are suggested by a small model
-running on-device.
-
-**Longer project summary:**
-
-The Keep is a working React/Vite web app deployed on AWS Amplify Gen 3. It uses
-a real photo pipeline, local IndexedDB storage, a real MobileNet image classifier
-running in TensorFlow.js, optional voice-note recording, a print stylesheet, and
-a self-contained HTML exporter. User images, audio, and stories never leave the
-browser. The sample exhibition uses CC0 images and records from the Art Institute
-of Chicago; the sample memories are labelled examples.
+The Keep is a private museum for up to seven small things. Photograph them, name them, and write down the memory that makes each one yours. Then seal a copy for someone, on a day you choose. AWS holds the box. The link holds the key.
 
 ## Video description
 
-Paste this at the very beginning of the video description so the required
-hashtag is the first thing in the description. The rules also require a verbal
-mention of the competition in the video.
-
 ```text
 #AWSAmplifyCompetition
-The Keep is a private, local-first museum for the small things you would rescue from a flood. Photograph one to seven objects, name them, and write down the memory that makes them yours. The app turns your cabinet into an exhibition, a print-ready catalogue, and a self-contained HTML file you can keep or send. No account, no upload, no tracking. Image labels are suggested by a small model running on-device.
+The Keep is a private museum for up to seven small things. Photograph them, name them, and write down the memory that makes each one yours. Then seal a copy for someone, on a day you choose. AWS holds the box. The link holds the key.
 
-Built for the AWS Amplify Your Ideas Competition, #personal-expression. Entry: [PASTE ENTRY URL OR LEAVE OUT].
+Try it: https://the-keep-museum.amplify.app
+Code: https://github.com/tommysBreakthroughs/the-keep
+
+Made for the AWS Amplify Your Ideas Competition, #personal-expression. The app scenes are recorded live. The voice is synthetic. The objects are open-access works (CC0) from the Art Institute of Chicago, and the memories in the film are invented examples.
 ```
 
-## Builder Center article (copy / paste, then add links)
+## Article
 
-**Title:** The Keep: a private museum of what you keep
+<!-- ARTICLE START -->
+**AWS holds the box. The link holds the key.**
 
-Every family has a box that is not supposed to be a box. A drawer, a tin, a
-cupboard. Inside is a button from a coat, a ticket from a first train, a cup that
-survived a move. None of it is worth much. All of it is the only copy.
+Every family has a box that is not supposed to be a box. A drawer, a tin, a cupboard. Inside are a button from a coat, a ticket from a first train, a cup that survived a move. None of it is worth much. All of it is the only copy.
 
-When a home is cleared, the object usually goes first and the story goes with
-it. I wanted a small tool that asks for the story before that happens — a tool
-that treats a button with the same care as a museum treats a sculpture.
+When a home is cleared, the object usually goes first, and the story goes with it. The Keep asks for the story before that happens.
 
-## The problem
+## What it is
 
-Most personal history is not in an archive. It is in ordinary objects and in
-the informal knowledge of the people who kept them. When someone downsizes,
-moves into care, or dies, the stories attached to those objects are rarely
-written down. Big genealogy platforms ask for dates and names. Photo back-up
-services store files. Neither gives a person a simple ritual for one cup and
-the memory that made it worth carrying across a border.
+The Keep is a private museum for up to seven small things. You add a photograph, a name, and the memory that makes the thing yours. If you like, you add a voice note of up to 30 seconds. The app hangs the result like an exhibition, prints it as a catalogue, and saves it as one HTML file.
 
-I wanted The Keep to be the opposite of a storage unit. Seven objects, five
-suggested, not five thousand. One clear photograph. A name in your own words.
-A memory of a few sentences. An optional voice note, because some stories sound
-different when the person who remembers them says them out loud.
+Seven is the limit on purpose. Photo services store everything and ask nothing. Genealogy sites ask for dates and names. Neither makes you sit down with a single cup and say why it was worth carrying.
 
-## The idea
+You can look around first. The app opens with a sample cabinet of five open-access objects from the Art Institute of Chicago. The memories beside them are invented, and each one is marked "Example story".
 
-The Keep is a small, local-first museum. You begin with a sample cabinet, which
-uses open-access object photographs and records from the Art Institute of
-Chicago. The sample's first-person memories are clearly marked as examples: it
-shows the ritual without pretending to know what a museum object meant to a
-stranger's grandmother. Then you start your own cabinet.
+## The problem with a perfectly private museum
 
-The core loop is deliberately short:
+The first version went online on 20 December with a simple promise: nothing leaves your browser. The promise was true, and it had a catch that the app admitted on its own About page. Clear your site data, and the museum is gone.
 
-1. Add a photograph. The app downsizes it, keeps it in the browser, and finds a
-   palette from it. That palette becomes the mat behind the object in the
-   exhibition.
-2. Name it, date it if you can, and write the memory. A prompt reminds you of
-   the questions worth asking: who put this in your hands, what would be lost,
-   what do you remember that is not in the photograph.
-3. Optionally record up to 30 seconds of voice. Some things are easier to say.
-4. Finish the cabinet with a title and a cover note. The exhibition lays it out
-   as a museum catalogue with labels, object numbers, and alternating spreads.
-5. Print it, save it as a PDF, or download one self-contained HTML file with the
-   images and voice notes embedded.
+That is a strange thing to say in an app about not losing things. You could download the cabinet as a file, but a file with your family's photographs and voices sits readable in every mailbox it passes through.
 
-Every object has a source line when a source exists, so the sample's museum
-records remain attached to the right objects. The object limit is not a
-limitation I want to apologise for. It is the reason the result feels like a
-cabinet instead of a feed.
-
-## The technical build
-
-I built The Keep with React, Vite, and TypeScript and deployed the static site
-with the new AWS Amplify Gen 3 path. There is no application backend. That was
-the central architectural choice, not a shortcut: the content people put in a
-memory box is personal, and a local database is the right default.
-
-- **Storage:** IndexedDB holds photographs, generated palettes, stories, voice
-  notes, and the cover. The app never sends them to a server. It tells the user
-  that clearing browser site data deletes the cabinet, so the download is its
-  backup.
-- **Images:** uploads are decoded, downscaled, normalised to a JPEG, and reduced
-  to a small palette. The palette is used in the visual design rather than in a
-  hidden dashboard.
-- **The Keeper's Eye:** a MobileNet v2 model from TensorFlow.js runs in the tab.
-  It returns a few label suggestions. It is often wrong in interesting ways — it
-  called a teacup a "mixing bowl" — so the interface calls it a suggestion, not
-  a verdict, and never uses it to hide or rewrite the user's name for the object.
-- **Voice:** the browser's MediaRecorder API captures a 30-second voice note,
-  which is stored beside the story. The written story is always primary, so the
-  object is never audio-only or inaccessible.
-- **Sharing:** the catalogue exporter assembles a complete HTML document with
-  inline images and audio. A print stylesheet turns the exhibition into a
-  paper catalogue. There is no server, no expiring link, and no account.
-
-The application was built with the `aws-amplify` skill installed in the AWS
-Agent Toolkit. The build agent followed that skill, and the skill is what made
-the Gen 3 path concrete: `amplify.jsonc` with `deploy.install`,
-`deploy.build`, `deploy.output_directory`, and `spa_fallback`, and the
-`aws amplifygen3 create` / `aws amplifygen3 deploy` commands. The exact
-terminal transcript is committed in the repository under
-`docs/proof/agent-toolkit-transcript.txt`. The site is a static bundle on AWS
-Amplify; no database, no functions, no analytics, and no Bedrock calls are
-needed.
+The usual answer is an account and a cloud backup. Here that is a bad trade. These are the most personal things in the house, and whoever runs the server could read them.
 
 ## The aha moment
 
-I expected the hard part to be the AI. It was not. The hard part was deciding
-what not to build.
+A copy can leave your browser and still be private, as long as nobody on the way can read it. So the copy is split in two. AWS holds the box. The link holds the key. Each is useless without the other.
 
-My first version had an account, a sync button, and a search box. Every one of
-those features made the app feel less like a memory box and more like a
-product. The moment I removed them, the design clarified: the photograph is the
-object, the name is the label, the memory is the label text, and the export is
-the museum. Local-first stopped being a technical preference and became the
-thesis. The cloud was the wrong default for a shoebox.
+When you press "Seal the box", your browser compresses the cabinet and encrypts it with a new key. The locked box goes to Amazon S3. The key goes into the link, behind the # sign, and browsers never send that part of an address to a server. You give the link to a person, the way you would hand over a key.
 
-That decision also shaped the AI feature. The useful part of image labels was
-never "identify this object correctly." It was giving someone a first word when
-they are staring at a photo of a cup they have owned for thirty years. The
-Keeper's Eye is small, local, and allowed to be wrong. Its job is to start a
-sentence, not to end one.
+The split made a second idea possible. A box can have an opening day: a birthday, an anniversary, the day after the move. Until then the server refuses to hand it over. It goes by its own clock, so changing the date on your phone does nothing. The day is also bound into the encryption. If someone changed it on the server, the box would no longer open.
 
-## A tip for the community
+## How it is built
 
-If you are building with AWS Amplify Gen 3 and a coding agent, install the
-Amplify skill first:
+- **The app** is React, Vite and TypeScript. Your cabinet is stored on your device, in IndexedDB.
+- **The Keeper's Eye** is a small MobileNet model that runs in the browser with TensorFlow.js. It suggests a first word for a photograph. It called the sample teacup a "mixing bowl". That is fine, because its job is to start a sentence, not to finish it.
+- **AWS Amplify Gen 3** serves the static site and one small Node server under `/api`. The server takes a box, reads its label, hands it over, or destroys it. It never has a key.
+- **Amazon S3** keeps the boxes in a private bucket, connected through the Amplify S3 integration, so there are no access keys to store. A conditional write (`If-None-Match: *`) makes sure that a box is never replaced.
+- **S3 Lifecycle** deletes every box 30 to 60 days after it opens. The sender can destroy it earlier.
 
-```bash
-aws agent-toolkit add-skill --skill-name aws-amplify
-```
+The app was built with the AWS Amplify skill from the AWS Agent Toolkit. It shaped the design: what it says about the limits of Gen 3 led straight to the first tip.
 
-Then read the skill's `references/getting-started.md`, `references/core-app.md`,
-and `references/core-routes.md` before writing deployment files. The skill knows
-that an existing app with a `spa_fallback` needs a Gen 3 `amplify.jsonc`, not a
-legacy `amplify.yml`, and it knows the difference between `create` and `deploy`.
-That saved a day of guessing at flags.
+## Three tips for other builders
 
-My second tip is about the build test. If your app's central claim is "nothing
-leaves the browser," put that claim in a test. The repository's Playwright test
-records network requests during the add-object, image-label, voice-note, save,
-and reload flow and asserts that there are zero external HTTP requests. A privacy
-claim that is not tested is just a sentence on a landing page.
+**1. Let a folder name do the work of a scheduler.** Amplify Gen 3 has no scheduled jobs, and the role that comes with its S3 integration cannot tag objects. So "tag it and expire it" does not work. One prefix per lifetime does: `boxes/030/`, `boxes/060/`, `boxes/090/`, `boxes/120/`, each with its own S3 Lifecycle rule. The server picks the prefix when it writes the box, and S3 does the forgetting.
+
+**2. Do not build into `dist` when you use the Node adapter.** `@aws-amplifygen3/adapter-nodejs` empties its output directory before it copies your static files, so it refuses to run if the two are the same. Set `deploy.output_directory` to `.amplify` in `amplify.jsonc`.
+
+**3. Turn the privacy sentence into a test.** The Keep's browser test seals a cabinet and opens the link in a second, separate browser. It records everything both of them send and searches it for the key and for the private words in the cabinet. If one turns up, the test fails. To be sure, the key was leaked once on purpose, and the test caught it. A static site on Gen 3 cannot set response headers, but a Content-Security-Policy inside the page works. With `connect-src 'self'` the browser itself refuses to send anything to another website.
+
+To start, install the skill with `aws agent-toolkit add-skill --skill-name aws-amplify` and have your agent read `core-app.md` and `integration-aws.md` before it writes code.
 
 ## What I learned and what I would do differently
 
-I learned that the most difficult accessibility work is not a checklist. A
-museum label has to work at 390 pixels wide, with a screen reader, with reduced
-motion, and when the image fails. The app has a native dialog, labelled inputs,
-visible focus styles, a print stylesheet, and an audio feature that never
-replaces the written story. The automated axe scan is clean, but real testing
-with older adults and with people who are downsizing is still the next step.
+**Start with the goodbye.** The first version treated the export as the last step. But an app like this is about how a cabinet gets from one person to another. Next time that question comes first.
 
-I would also start with a physical prototype. I spent time on a backend model
-before discovering that the strongest version was a local app whose final
-artefact is a file. The next time I would make the paper catalogue first and
-build backwards from it. I would test the seven-object cap with people who
-actually keep things, not with a sample cabinet. I would record a real voice
-note from a real object in the demo rather than using a museum object's image.
-And I would add a deliberate "start over" path, with an explicit confirmation,
-before the first user asked for it.
+**Say what you cannot promise.** Whoever has the link can open the box. The opening day is kept by a server, not by mathematics. And you have to trust the code this site serves, which is why it is open source. The README lists these limits.
+
+**Ninety days is short.** "Open this when you turn eighteen" needs someone who promises to keep the shelf for that long. That is a question of responsibility more than of code, and it is still open.
+
+**It has not met its people yet.** Nobody outside the project has tested it. The next step is to sit down with people who are clearing a home and watch where they stop.
 
 ## What it costs to run
 
-The site is a static Vite bundle on AWS Amplify. There is no database, no
-functions, no server, no third-party model API, and no analytics. Within the AWS
-Free Tier allowance for Amplify Hosting, the monthly cost is $0. The only large
-asset is the lazy-loaded MobileNet model, which adds a one-time download the
-first time someone uses the label suggestion. If the free tier is exceeded in
-the future, the next step is a paid Amplify plan, not a redesign.
-
-The sample images and records are used under CC0 from the Art Institute of
-Chicago and are credited in the repository and in the app.
+It runs on the AWS free plan, so it costs $0 today. The app also has hard limits: 4 MB per box and 500 boxes at a time. A full shelf is 2 GB, which is about five cents a month at the S3 list price. The image model runs on the visitor's device, so it costs nothing per use.
 
 ## Try it
 
 - Live app: https://the-keep-museum.amplify.app
 - Code: https://github.com/tommysBreakthroughs/the-keep
-- Video: https://youtu.be/p-zA_3hmOfA
+- Video: VIDEO_LINK
 - Category: #personal-expression
 
-## AI-assistance disclosure
+## How AI was used
 
-I directed an AI coding agent (DeepSeek Harness) to implement and test the
-application, to follow the AWS Amplify Agent Toolkit skill, and to draft this
-article and the demo narration. I reviewed the result, own the account and the
-deployment, and am responsible for the submission. The on-device image labels
-are produced by a MobileNet model running in the browser; no images or audio
-are sent to a model API. The sample memories and the synthetic demo narration
-are disclosed in the repository. This project has not been published before.
+AI coding agents built this app for me. DeepSeek Harness wrote the first version. Claude Code added the sealed copy and its tests, and drafted this article. I approved what is published and I am responsible for it. The only AI inside the app is the image model in your browser. The voice in the video is synthetic.
+<!-- ARTICLE END -->

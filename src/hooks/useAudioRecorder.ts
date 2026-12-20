@@ -59,7 +59,7 @@ export function useAudioRecorder(initialNote: AudioNote | null = null): Recorder
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       const preferred = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((type) => MediaRecorder.isTypeSupported(type));
-      const recorder = new MediaRecorder(stream, preferred ? { mimeType: preferred } : undefined);
+      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 48_000, ...(preferred ? { mimeType: preferred } : {}) });
       chunksRef.current = [];
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) chunksRef.current.push(event.data);

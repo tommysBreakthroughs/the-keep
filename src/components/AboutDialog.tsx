@@ -42,9 +42,17 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
             <div>
               <p className="eyebrow">What stays here</p>
               <p>
-                Photographs, voice notes, and stories are stored in this browser. There is no account, no server, no
-                analytics, and no upload of your content. Closing the browser tab does not delete it; clearing site
-                data does.
+                Photographs, voice notes, and stories are stored in this browser. There is no account and no analytics.
+                Closing the tab does not delete anything; clearing site data does. A download or a sealed copy is your
+                way back.
+              </p>
+            </div>
+            <div>
+              <p className="eyebrow">A sealed copy</p>
+              <p>
+                Only when you press &ldquo;Seal the box&rdquo;, a copy is encrypted here and the locked box goes to a private
+                Amazon S3 bucket. The key stays in your link, after the # sign, which browsers never send to a server. AWS
+                can see a random number, the size, and the dates. It deletes the box on its own.
               </p>
             </div>
             <div>
@@ -64,18 +72,18 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
             <div>
               <p className="eyebrow">The build</p>
               <p>
-                Built with React, Vite, and the AWS Amplify Gen 3 hosting path from the AWS Amplify skill in the AWS
-                Agent Toolkit. The category is <strong>#personal-expression</strong>. AI coding assistance and on-device
-                image labels are disclosed in the repository.
+                Built with React, Vite, AWS Amplify Gen 3 and Amazon S3, using the AWS Amplify skill in the AWS Agent
+                Toolkit. The category is <strong>#personal-expression</strong>. AI coding assistance and on-device image
+                labels are disclosed in the repository.
               </p>
             </div>
           </div>
           <p className="about-privacy">
             <ShieldCheck size={17} aria-hidden="true" />
             <span>
-              <strong>Nothing leaves this browser.</strong> The app does not call a model API, an analytics service, or a
-              cloud database. Beyond the app's own static files, the only request is the local model file for image-label
-              suggestions; your photograph is processed in the page.
+              <strong>Nothing readable leaves this browser.</strong> The app calls no model API, no analytics service, and no
+              other website; the page&rsquo;s own security policy blocks them. Your photographs are looked at on this device,
+              and a sealed copy is locked before it goes anywhere.
             </span>
           </p>
           <p className="about-small">

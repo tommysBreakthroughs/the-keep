@@ -1,0 +1,55 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: The Keep - a private shelf for sealed boxes. It only ever holds ciphertext.
+
+# Amplify Gen 3 has no scheduler, so S3 Lifecycle does the forgetting. The server
+# writes each box under the prefix that matches its lifetime in days.
+Resources:
+  Shelf:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      # No versioning on purpose: a destroyed box must be gone.
+      LifecycleConfiguration:
+        Rules:
+          - { Id: keep-30-days, Status: Enabled, Prefix: boxes/030/, ExpirationInDays: 30 }
+          - { Id: keep-60-days, Status: Enabled, Prefix: boxes/060/, ExpirationInDays: 60 }
+          - { Id: keep-90-days, Status: Enabled, Prefix: boxes/090/, ExpirationInDays: 90 }
+          - { Id: keep-120-days, Status: Enabled, Prefix: boxes/120/, ExpirationInDays: 120 }
+          - Id: drop-unfinished-uploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  ShelfPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Shelf
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: RefusePlainHttp
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt Shelf.Arn
+              - !Sub '${Shelf.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
+Outputs:
+  BucketName:
+    Description: Connect this bucket to the app with the Amplify S3 integration.
+    Value: !Ref Shelf

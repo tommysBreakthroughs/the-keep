@@ -8,7 +8,7 @@
       "DOM",
       "DOM.Iterable"
     ],
-    "allowJs": false,
+    "allowJs": true,
     "skipLibCheck": true,
     "module": "ESNext",
     "moduleResolution": "Bundler",

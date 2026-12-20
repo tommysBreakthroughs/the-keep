@@ -1,115 +1,81 @@
-# Local verification record
+# What was checked, and how
 
-**Date:** 2026-12-20 (Europe/Prague)  
-**Machine:** Apple M4, 24 GB unified memory, macOS arm64  
-**Toolchain:** Node 26.3.1, npm 11.16.0, Python 3.14.3, Vite 7.3.8,
-TypeScript 5.9.3, TensorFlow.js 4.22.0, MobileNet 2.1.1, Playwright 1.66.1  
-**Browser used by the checks:** installed Google Chrome (headless), via Playwright's
-`channel: 'chrome'`.
-
-## Commands and results
+**Date:** 2026-12-20. **Machine:** Apple M4, macOS, Node 26.3.1, installed Google
+Chrome (headless) through Playwright 1.66.1.
 
 ```text
 $ npm run verify
 
-> the-keep@1.0.0 verify
-> npm run test && npm run build && npm run test:e2e
+ Test Files  7 passed (7)
+      Tests  46 passed (46)
 
- Test Files  5 passed (5)
-      Tests  25 passed (25)
-
-vite v7.3.8 building client environment for production...
-✓ built in 2.37s
-
-Running 3 tests using 1 worker
   ✓  the sample cabinet renders, is accessible, and exports itself
   ✓  a visitor can build, record, edit and keep a cabinet locally
   ✓  the layout holds together on a phone
-  3 passed (6.2s)
+  ✓  a sealed copy travels to another browser, and neither its words nor its key are ever sent
+  ✓  a box with a date stays shut, also when the visitor moves the clock
+  ✓  the sender can destroy a box, and a damaged link says what is wrong
+  ✓  the browser itself refuses to send anything to another website
+  ✓  sealing and opening fit on a phone
+
+  8 passed
 ```
 
-Exit code: **0**. A clean `npm ci` was also run before this final verification
-and succeeded. These results were captured after the final save-state fix; the
-app was not changed afterwards except for screenshot/video regeneration (which
-only re-read the built app).
+The browser tests run against the production build and the real server code, with
+an in-memory store in place of S3.
 
-### Unit suite (Vitest, jsdom + fake-indexeddb)
+## Unit tests
 
-Five files / 25 tests cover:
+- **Cabinet:** text clean-up, the seven-object limit, ordering, colours, storage in
+  IndexedDB, and an HTML export that escapes everything a user typed.
+- **Encryption** (`tests/box.test.ts`): a box opens with its own link and gives back
+  the cabinet, the voice note and the message. It does not open with another key,
+  another id, one changed byte, or a changed opening day. Nothing of the content or
+  the key is visible from the outside.
+- **Untrusted content:** remote pictures, SVG, script links, broken-out attributes,
+  style tricks and an eighth object are dropped when a box is opened.
+- **Server** (`tests/shelf.test.ts`): bytes come back unchanged and uncached. Before
+  the day the answer is 423, whatever the visitor sends. A box is written once. Only
+  the sender can destroy it. Oversized and malformed requests, writes from other
+  websites, a full shelf and too many boxes per hour are refused.
+- **S3 store:** the right key, condition and metadata are sent, and a missing object
+  is told apart from a denied one.
 
-- text normalisation, object creation, the seven-object limit, add/update/remove/
-  move, title/accent normalisation, object labels, story paragraphs;
-- RGB/hex conversion, perceived colour distance, palette extraction with pure
-  white/transparent fallback, readable foreground selection;
-- duration, slug, and truncation helpers;
-- IndexedDB round-trip and clearing through `src/lib/storage.ts`;
-- HTML escaping, source-link sanitising, self-contained catalogue output, safe
-  accent handling, and voice-note embedding.
+## Browser tests for the sealed copy
 
-### Browser suite (Playwright + Google Chrome)
+The first one uses two separate browsers that share nothing but the link. It
+records every request of both, with headers and bodies, and searches all of it for
+the key (as text and as raw bytes), the name, the story and the message. It also
+expects exactly one write, and no request to another website.
 
-1. **Sample + accessibility + export** — renders all five sample objects, runs
-   `@axe-core/playwright`, and asserts **0 violations**. Clicks `Download HTML`,
-   reads the downloaded file, confirms the title/objects are in it, and confirms
-   the image is inlined as a data URL.
-2. **Build + record + edit + persist + privacy** — starts an empty cabinet,
-   uploads a photograph, waits for the on-device MobileNet label suggestions,
-   fills the story, records a real fake-device MediaRecorder clip, saves,
-   verifies the audio element, edits the object name, edits the cover, waits for
-   the IndexedDB save state to become `saved`, reloads, and verifies all edits
-   survived. It records every request and asserts **zero external HTTP requests**
-   during the flow (the model and all assets are same-origin).
-3. **Phone layout** — 390 px viewport; asserts the document scroll width does
-   not exceed the viewport width.
+To make sure that this test can fail, the key was once leaked on purpose in a
+request header. The test failed, and the change was removed.
 
-The first browser test also validates the sample screenshot with an Axe scan of
-the live DOM (no violations). The in-app About dialog states the privacy model.
+Axe reports no violations on the sample, the seal dialog, the sealed page, and the
+ready page.
 
-## Production build
+## The package for AWS
 
-- Initial JS: **287.63 kB** (90.26 kB gzip).
-- CSS: **28.38 kB** (6.64 kB gzip).
-- TensorFlow.js + MobileNet are lazy-loaded on the first photo: **~1.16 MB**
-  additional JS, plus the **13 MB** local model weights.
-- Total `dist/`: **~17 MB** including sample images, fonts, and the local model.
-- No backend, no database, no server code, no Bedrock, no paid API, no API keys.
-- Build output is ignored by Git; the source, lockfile, and public assets are
-  committed for the owner's Amplify build.
+`npm run build:amplify` packages the site and the server. The packaged server was
+started the way Amplify starts it and run against a local S3 stand-in (moto), on a
+bucket created from `infra/keep-boxes.yaml`:
 
-## Demo video
+| Step | Answer |
+|---|---|
+| Seal a 3.9 MB box | 201, stored under `boxes/030/` |
+| Open it | 200, the same bytes |
+| Write to the same id again | 409 |
+| Open a dated box too early | 423 |
+| Destroy with a wrong token, then with the right one | 403, then 204 |
 
-- File: `docs/demo/the-keep-walkthrough.mp4` — 3.4 MB.
-- Streams: H.264 video 1440×900, 30 fps; AAC stereo 44.1 kHz.
-- Duration: **85.25 seconds** (< 3 minutes).
-- Captions are burned into every segment. The title card contains the required
-  verbal mention of the **AWS Amplify Your Ideas Competition**.
-- Narration is **synthetic macOS `say` voice (Samantha)**, not a human voice.
-  `docs/demo/NARRATION_SCRIPT.md` gives the exact transcript; the owner should
-  re-record using `docs/demo/RECORDER_SCRIPT.md` before submission if possible.
-- The visuals are real captures of the running app and the committed architecture
-  diagram, assembled as an edited captioned walkthrough (not a continuous
-  screen recording).
+`cfn-lint` has no findings on the template.
 
-## AWS Agent Toolkit evidence
+## Not checked
 
-- `aws-cli/2.44.5` was used locally from the official macOS package.
-- `aws agent-toolkit add-skill --skill-name aws-amplify --agent universal`
-  installed the **aws-amplify v3** skill at
-  `~/.agents/skills/aws-amplify`.
-- The skill's `getting-started.md`, `core-app.md`, `core-routes.md`, and
-  `deployment-deploy.md` references were read and used; the resulting
-  `amplify.jsonc` is in the project root.
-- Full transcript: `docs/proof/agent-toolkit-transcript.txt`.
-- No AWS credentials were configured and no AWS resource, deployment, upload,
-  publication, or submission was created.
-
-## Not verified
-
-- The optional `Dockerfile` / `nginx.conf.template` were **not built** in this session
-  because the Docker daemon was unavailable. They are not the AWS submission
-  path; the required AWS path is `amplifygen3 deploy`.
-- No real user testing with older adults, people downsizing, or bereaved
-  families has happened. No compatibility testing on Safari/Firefox was done.
-- The audio recording was tested with Playwright's fake microphone device, not a
-  physical microphone.
-- No live AWS Amplify deployment exists yet; this is the owner's step.
+- Nobody outside the project has used the app yet.
+- Safari and Firefox.
+- Voice notes were recorded with Chrome's test microphone, not a real one.
+- S3 Lifecycle has not deleted a real box yet. The first ones are due 30 days after
+  they were sealed. The server refuses expired boxes on its own in any case.
+- The optional `Dockerfile` serves the static app only. It is not used on AWS and was
+  not built.

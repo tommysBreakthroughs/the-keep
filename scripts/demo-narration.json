@@ -1,63 +1,13 @@
 [
-  {
-    "id": "01-title",
-    "chapter": "A captioned walkthrough",
-    "voice": "This film was made for the AWS Amplify Your Ideas Competition. The Keep is a private museum of the small things you want to remember.",
-    "visual": "title"
-  },
-  {
-    "id": "02-why",
-    "chapter": "Why it matters",
-    "voice": "Most family history is not in an archive. It is in a cup, a child's shoe, a button. When a home is cleared, the story often leaves with the object.",
-    "visual": "image",
-    "image": "docs/screenshots/01-hero.png"
-  },
-  {
-    "id": "03-ritual",
-    "chapter": "The ritual",
-    "voice": "The Keep asks for one clear photograph of up to seven objects, a name, and the memory that makes it yours. You can add a thirty second voice note too.",
-    "visual": "image",
-    "image": "docs/screenshots/04-add-object-voice.png"
-  },
-  {
-    "id": "04-eye",
-    "chapter": "The Keeper's Eye",
-    "voice": "A small image model runs in your browser and suggests labels. It is often wrong. It called this teacup a mixing bowl. Its words are only suggestions. Yours are the ones that stay.",
-    "visual": "image",
-    "image": "docs/screenshots/03-add-object-photo.png"
-  },
-  {
-    "id": "05-private",
-    "chapter": "Private by default",
-    "voice": "Everything lives in this tab. Photos, audio, stories. No account, no upload, no analytics, and no paid API.",
-    "visual": "image",
-    "image": "docs/screenshots/08-about.png"
-  },
-  {
-    "id": "06-exhibition",
-    "chapter": "The exhibition",
-    "voice": "Then the app turns your cabinet into an exhibition with museum labels, a cover, and a print stylesheet for a paper catalogue.",
-    "visual": "image",
-    "image": "docs/demo/source/sample-exhibition.png"
-  },
-  {
-    "id": "07-catalogue",
-    "chapter": "The catalogue",
-    "voice": "Or download one self-contained HTML file with every image and voice note embedded. Because there is no cloud, the download is the backup. Keep it, email it, or share it. No server, no expiring link.",
-    "visual": "image",
-    "image": "docs/screenshots/07-exported-catalogue.png"
-  },
-  {
-    "id": "08-build",
-    "chapter": "The build",
-    "voice": "The Keep is built with the AWS Amplify skill in the AWS Agent Toolkit, using React and Vite, and runs as a static site on AWS Amplify Gen 3. No backend. That is the point. Nothing leaves the tab.",
-    "visual": "architecture",
-    "image": "docs/ARCHITECTURE.png"
-  },
-  {
-    "id": "09-outro",
-    "chapter": "What would you keep?",
-    "voice": "What would you keep?",
-    "visual": "outro"
-  }
+  { "id": "01-title", "voice": "This film was made for the AWS Amplify Your Ideas Competition. The Keep is a private museum for the small things you want to remember." },
+  { "id": "02-why", "voice": "Most family history is not in an archive. It is in a cup, a child's shoe, a button. When a home is cleared, the story often leaves with the object." },
+  { "id": "03-eye", "voice": "So you add a photograph. A small image model, running inside your browser, offers a first word. It is often wrong. It called this teacup a mixing bowl." },
+  { "id": "04-memory", "voice": "You give it its real name, and you write down the memory that makes it yours. You can add your voice, too." },
+  { "id": "05-exhibition", "voice": "The app hangs your cabinet like an exhibition. Up to seven objects, because this is a cabinet, not a storage unit." },
+  { "id": "06-fragile", "voice": "All of it stays in this browser. That is private. It is also fragile. Clear the browser, and the museum is gone." },
+  { "id": "07-seal", "voice": "So you can seal a copy. Your browser locks it, and only the locked box goes to Amazon S3. The key stays in your link, in the part that browsers never send to a server." },
+  { "id": "08-not-yet", "voice": "Choose a day, and the box stays shut until then, even if someone moves their clock." },
+  { "id": "09-open", "voice": "When the day comes, the link unlocks it, in the browser of the person you gave it to. AWS never sees a title, a picture, or a word." },
+  { "id": "10-build", "voice": "The Keep was built with the AWS Amplify skill from the AWS Agent Toolkit. One static site, one small server, and one private bucket that empties itself." },
+  { "id": "11-outro", "voice": "What would you keep?" }
 ]

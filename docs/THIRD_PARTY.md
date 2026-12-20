@@ -14,12 +14,16 @@ materials are used:
   the Apache License 2.0. The weights are vendored under
   `public/models/mobilenet/` for on-device inference.
 - **idb** — MIT License.
+- **AWS SDK for JavaScript v3** (`@aws-sdk/client-s3`) — Apache License 2.0. Used
+  only by the server.
 - **lucide-react / Lucide icons** — ISC License.
 - **Inter** and **Fraunces** variable fonts via Fontsource — SIL Open Font
   License 1.1. The Fontsource packaging code is MIT-licensed.
 
 ## Development and verification tools
 
+- **@aws-amplifygen3/adapter-nodejs** — Apache License 2.0. Packages the static
+  site and the server for AWS Amplify Gen 3.
 - **Playwright** — Apache License 2.0.
 - **Vitest** — MIT License.
 - **Testing Library** — MIT License.

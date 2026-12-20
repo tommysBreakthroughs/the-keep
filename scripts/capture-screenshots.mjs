@@ -1,7 +1,9 @@
+// KEEP_URL=https://the-keep-museum.amplify.app/ node scripts/capture-screenshots.mjs
 import { chromium } from 'playwright';
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+const url = process.env.KEEP_URL ?? 'http://127.0.0.1:4173/';
 const outDir = resolve('docs/screenshots');
 const examplesDir = resolve('docs/examples');
 mkdirSync(examplesDir, { recursive: true });
@@ -17,7 +19,7 @@ async function prepare(context) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
-  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
+  await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(700);
   return { page, errors };
 }
@@ -64,7 +66,55 @@ await home.getByRole('dialog').waitFor({ state: 'detached' });
 await home.waitForTimeout(350);
 await home.screenshot({ path: `${outDir}/06-edited-cover.png` });
 
-// 4. The self-contained catalogue that a visitor downloads. Use the sample
+// 4. Seal a copy for a certain day, and look at it as the person who gets the link.
+const day = new Date(Date.now() + 56 * 86_400_000);
+const isoDay = [day.getFullYear(), String(day.getMonth() + 1).padStart(2, '0'), String(day.getDate()).padStart(2, '0')].join('-');
+async function seal(date, shots) {
+  await home.locator('.seal-cta button').click();
+  await home.locator('.seal-dialog').waitFor();
+  if (date) {
+    await home.getByText('Not before a certain day').click();
+    await home.getByTestId('seal-day').fill(date);
+  }
+  await home.getByTestId('seal-message').fill('For Anna, when the boxes are unpacked.');
+  if (shots) await home.screenshot({ path: `${outDir}/11-seal-a-copy.png` });
+  await home.getByTestId('seal-submit').click();
+  await home.getByTestId('seal-done').waitFor();
+  if (shots) await home.screenshot({ path: `${outDir}/12-sealed-box.png` });
+  const link = await home.getByTestId('seal-link').inputValue();
+  await home.getByRole('button', { name: 'Done' }).click();
+  return link;
+}
+const later = await seal(isoDay, true);
+const ready = await seal(null, false);
+const other = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+const guest = await other.newPage();
+await guest.goto(later);
+await guest.getByRole('heading', { level: 1, name: 'Not yet.' }).waitFor();
+await guest.waitForTimeout(400);
+await guest.screenshot({ path: `${outDir}/13-not-yet.png` });
+await guest.goto('about:blank');
+await guest.goto(ready);
+await guest.getByTestId('open-box-button').waitFor();
+await guest.waitForTimeout(400);
+await guest.screenshot({ path: `${outDir}/14-this-is-for-you.png` });
+await guest.getByTestId('open-box-button').click();
+await guest.getByTestId('box-message').waitFor();
+await guest.getByTestId('box-message').evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+await guest.waitForTimeout(400);
+await guest.screenshot({ path: `${outDir}/15-opened-box.png` });
+await other.close();
+
+// Leave nothing behind: the boxes made for the pictures are destroyed again.
+home.on('dialog', (dialog) => void dialog.accept());
+await home.locator('.seal-cta button').click();
+for (let left = await home.locator('.seal-records li').count(); left > 0; left -= 1) {
+  await home.getByRole('button', { name: /^Destroy the sealed copy/ }).first().click();
+  await home.waitForFunction((count) => document.querySelectorAll('.seal-records li').length === count, left - 1);
+}
+await home.getByRole('button', { name: 'Cancel' }).click();
+
+// 5. The self-contained catalogue that a visitor downloads. Use the sample
 // exhibition so the archive shows the complete five-object layout.
 await home.getByRole('button', { name: 'Sample', exact: true }).click();
 await home.waitForTimeout(400);
@@ -80,18 +130,16 @@ await exportPage.waitForTimeout(500);
 await exportPage.screenshot({ path: `${outDir}/07-exported-catalogue.png`, fullPage: true });
 await exportPage.close();
 
-// 5. The About / privacy dialog on the sample view.
+// 6. The About / privacy dialog on the sample view.
 await home.getByRole('button', { name: 'About', exact: true }).click();
 await home.getByRole('dialog').waitFor();
 await home.screenshot({ path: `${outDir}/08-about.png` });
 
-// 6. Phone view of the sample exhibition.
+// 7. Phone view of the sample exhibition.
 const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['microphone'] });
 const { page: mobile } = await prepare(phone);
 await mobile.screenshot({ path: `${outDir}/09-mobile-hero.png` });
 await mobile.screenshot({ path: `${outDir}/10-mobile-exhibition.png`, fullPage: true });
 
-console.log(JSON.stringify({ homeErrors, screenshots: [
-  '01-hero.png','02-exhibition.png','03-add-object-photo.png','04-add-object-voice.png','05-my-cabinet.png','06-edited-cover.png','07-exported-catalogue.png','08-about.png','09-mobile-hero.png','10-mobile-exhibition.png'
-] }, null, 2));
+console.log(JSON.stringify({ homeErrors }));
 await browser.close();

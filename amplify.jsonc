@@ -1,12 +1,16 @@
 // AWS Amplify Gen 3 configuration for The Keep.
-// The AWS Agent Toolkit's aws-amplify skill (v3) was used to author this file and
-// to choose the static Vite deployment path. See docs/proof/agent-toolkit-transcript.txt.
+// The AWS Agent Toolkit's aws-amplify skill (v3) was used to author this file.
+// See docs/proof/agent-toolkit-transcript.txt.
+//
+// The site is static. One small Node server answers /api and nothing else; it is
+// packaged next to the site by @aws-amplifygen3/adapter-nodejs. The output directory
+// must not be "dist": the adapter empties it before it copies the static files.
 {
   "name": "the-keep-museum",
   "deploy": {
     "install": "npm ci",
-    "build": "npm run build",
-    "output_directory": "dist"
+    "build": "npm run build:amplify",
+    "output_directory": ".amplify"
   },
   "spa_fallback": "/index.html",
   "env": {

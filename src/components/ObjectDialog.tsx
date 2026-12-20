@@ -155,7 +155,7 @@ export function ObjectDialog({
               <span className="step-number">01</span>
               <div>
                 <h3 id="photo-heading">A photograph</h3>
-                <p>One clear picture is enough. It never leaves this browser.</p>
+                <p>One clear picture is enough. It is kept and looked at in this browser.</p>
               </div>
             </div>
             <div
@@ -379,7 +379,7 @@ export function ObjectDialog({
         <footer className="dialog-footer">
           <p className="privacy-line">
             <span className="status-dot" aria-hidden="true" />
-            Stored on this device only
+            Stored on this device
           </p>
           <div className="dialog-actions">
             <button type="button" className="button button-quiet" onClick={onClose}>

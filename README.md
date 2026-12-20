@@ -1,203 +1,140 @@
-# The Keep — a private museum of small things
+# The Keep: a private museum of small things
 
-**A local-first web app for the objects you would rescue from a flood.**
+Photograph up to seven small objects, name them, and write down the memory that
+makes each one yours. The Keep hangs them like an exhibition, prints them as a
+catalogue, and lets you seal a copy for someone else, on a day you choose.
 
-Photograph one to seven small things, name them, and write down the memory that
-makes them yours. The Keep turns your cabinet into an editorial exhibition, a
-print-ready catalogue, and a self-contained HTML file you can keep or send. It
-is built for the AWS Amplify Your Ideas Competition, category
-**#personal-expression**.
+**AWS holds the box. The link holds the key.**
 
-**Status:** locally complete and verified. Not yet deployed, uploaded, published,
-or submitted. The AWS account, live Amplify deployment, public GitHub repo,
-public video, Builder Center article, and final submission are owner-only steps.
+- Live app: https://the-keep-museum.amplify.app
+- Entry for the AWS Amplify Your Ideas Competition, **#personal-expression**
 
 ![The Keep sample exhibition](docs/screenshots/01-hero.png)
 
 ## Why it exists
 
-Most family history is not in an archive. It is in a cup, a button, a shoe, a
-voice note, or a receipt that someone kept for a reason nobody wrote down. When
-a home is cleared, the object often goes before the story is asked for.
+Most family history is not in an archive. It is in a cup, a button, a shoe, or a
+receipt that someone kept for a reason nobody wrote down. When a home is cleared,
+the object often goes before anyone asks for the story.
 
-The Keep makes the asking easy. It gives a person a small ritual — one picture,
-a name, a memory, optionally a 30-second voice note — and a place for the
-result that does not feel like a database. The cap of seven objects is the
-product: a cabinet, not a storage unit.
+The Keep makes the asking easy: one picture, a name, a memory, and a voice note
+of up to 30 seconds if you like. Seven objects is the limit on purpose. It is a
+cabinet, not a storage unit.
 
 ## What it does
 
-- **A sample exhibition** to explore before adding anything. The five objects
-  and their records are CC0 works from the Art Institute of Chicago; their
-  first-person memories are explicitly marked **Example story**.
-- **Add an object** with a drag-and-drop or file-picker photo. Images are
-  downscaled and kept as JPEG data in the browser. A palette is extracted from
-  the photo and used to mat it in the exhibition.
-- **The Keeper's Eye** suggests image labels using a MobileNet v2 model running
-  on-device through TensorFlow.js. The suggestions are optional and editable.
-- **A written memory plus an optional 30-second voice note.** Everything is
-  stored together in IndexedDB on the device.
-- **An exhibition** with museum-style object labels, alternating image/text
-  spreads, object reordering, and an editable cover (title, subtitle,
-  introduction, keeper's note, accent color).
-- **Print-ready catalogue** through a dedicated print stylesheet.
-- **Download HTML / Share catalogue** produces one self-contained `.html` file
-  with images and voice notes embedded. There is no hosted gallery and no link
-  that expires.
-- **Seven-object limit** to keep the ritual small and the exported file portable.
+- **A sample exhibition** to look at first. Its five objects are CC0 works from
+  the Art Institute of Chicago. Their first-person memories are invented and
+  marked **Example story**.
+- **The Keeper's Eye** suggests a first word for a photograph with a MobileNet
+  model that runs in the browser. It is often wrong, so it only ever suggests.
+- **An exhibition and a catalogue.** Museum labels, an editable cover, a print
+  stylesheet, and one self-contained HTML file to download or share.
+- **A sealed copy.** Lock the cabinet in a box that only your link can open, at
+  once or not before a certain day. It is also the way onto a new device.
 
-![Adding an object with an on-device label suggestion](docs/screenshots/03-add-object-photo.png)
+![Sealing a copy for a certain day](docs/screenshots/11-seal-a-copy.png)
 
-## Privacy and data flow
-
-Your images, audio, and stories stay in the browser. There is no account, no
-application server, no database, no analytics, and no paid API. The static site
-is served by AWS Amplify; the browser only fetches the shell, fonts, sample
-images, and the local MobileNet weights. No user content leaves the tab.
-
-See [docs/ARCHITECTURE.svg](docs/ARCHITECTURE.svg) (and
-[docs/ARCHITECTURE.png](docs/ARCHITECTURE.png)) for the full picture, including
-the owner-only build path. `amplify.jsonc` is the Gen 3 configuration; the
-Amplify skill in the AWS Agent Toolkit was used to choose it and the deployment
-commands.
+## How a sealed copy works
 
 ![The Keep architecture](docs/ARCHITECTURE.png)
 
-## Verified behavior
+1. The browser makes the pictures a little smaller, compresses the cabinet, and
+   encrypts it with AES-256-GCM under a new random key
+   ([`src/lib/box.ts`](src/lib/box.ts)).
+2. The locked box goes to one small Node server on AWS Amplify Gen 3
+   ([`server/boxes.mjs`](server/boxes.mjs)), which puts it into a private Amazon
+   S3 bucket ([`infra/keep-boxes.yaml`](infra/keep-boxes.yaml)).
+3. The key goes into the link, after the `#`. Browsers do not send that part to
+   any server.
+4. Whoever has the link asks the server for the box. Before the opening day the
+   server answers `423 Locked`, by its own clock. Afterwards the box is unlocked
+   in that person's browser and treated as untrusted input.
+5. The opening day is bound into the encryption. If it were changed on the
+   shelf, the box would no longer open.
+6. S3 Lifecycle deletes every box on its own, 30 to 60 days after it opens. The
+   sender can destroy it earlier from the browser that sealed it.
 
-| Check | Result |
+If you never press "Seal the box", nothing you add is sent anywhere. The page's
+own security policy (`connect-src 'self'`) makes the browser refuse to contact
+any other website.
+
+### What this does not protect against
+
+- **The link is the key.** Anyone who gets it can open the box once its day has
+  come.
+- **The day is a promise kept by a server, not by mathematics.** The person who
+  runs the bucket and a person who holds the link could open a box early if they
+  worked together. Neither can do it alone.
+- **You trust the code this site serves**, as with every web app that encrypts in
+  the browser. That is why it is open source.
+- **AWS sees what any web host sees:** IP addresses, times, and the size of a box.
+- **A box is not an archive.** It is deleted on its own. The HTML file is the copy
+  that lasts.
+
+## Checked behaviour
+
+`npm run verify` runs everything below. Details are in
+[docs/VERIFICATION.md](docs/VERIFICATION.md).
+
+| Claim | How it is checked |
 |---|---|
-| Unit tests (`npm test`) | **25 passed / 25**, five files |
-| Browser tests (`npm run test:e2e`) | **3 passed / 3** in headless Google Chrome on macOS |
-| Accessibility | Axe scan of the sample view: **0 violations** |
-| Privacy in the browser test | **0 external HTTP requests** during add/vision/audio/save/reload |
-| Production build (`npm run build`) | passes; Vite 7.3.8, TypeScript 5.9.3 |
-| Local production preview | `npm run preview` → http://127.0.0.1:4173 |
-| Paid services | none; no API keys, no Bedrock, no account |
-
-The three browser tests cover: the sample and downloadable catalogue; adding a
-photo with on-device labels, recording a voice note, editing the object and
-cover, reloading with persistence, and asserting there are no external network
-requests; and a 390 px phone viewport with no horizontal overflow. The test
-session captures real screenshots from the running app under
-[docs/screenshots](docs/screenshots/).
+| Normal use sends nothing | A browser test builds a cabinet and finds no call to the server and no request to another website |
+| AWS never gets the key or a word | A second, separate browser opens the link. Everything both browsers sent is searched for the key, the story, the name and the message |
+| A box stays shut until its day | The visitor's clock is set past the date. The page and a direct request are both refused |
+| Nobody can swap the date, the box or the key | Unit tests change each of them. The box does not open |
+| A hostile box cannot do harm | Remote pictures, script links and style tricks are dropped when a box is opened |
+| The screens are accessible | Axe finds no violations on the sample, the seal dialog, and the sealed and ready pages |
 
 ## Run it locally
 
-Requires Node.js 22 or newer (the Amplify build image uses Node 24).
+Needs Node.js 22 or newer. The browser tests use an installed Google Chrome.
 
 ```bash
 npm ci
-npm run dev          # http://127.0.0.1:5173
-npm run build        # production bundle in dist/
-npm run preview      # production preview, http://127.0.0.1:4173
-npm run test         # 25 Vitest unit tests
-npm run test:e2e     # 3 Playwright tests; uses the local Google Chrome channel
-npm run verify       # unit tests + production build + browser tests
+npm run shelf        # the box server with an in-memory store, port 4174
+npm run dev          # the app, http://127.0.0.1:5173
+npm run verify       # unit tests, production build, browser tests
 ```
 
-Note: the Playwright config uses the installed Google Chrome (`channel: chrome`).
-If Chrome is not present on a CI runner, install Chromium with
-`npx playwright install chromium` and remove `channel: 'chrome'` from
-`playwright.config.ts`.
+Without `npm run shelf` the app works as usual and sealing says it is switched off.
 
-## Deploy path (owner only — not done in this workspace)
+## Deploy it on AWS Amplify Gen 3
 
-The repository root contains the Gen 3 configuration:
-
-```jsonc
-{
-  "name": "the-keep-museum",
-  "deploy": {
-    "install": "npm ci",
-    "build": "npm run build",
-    "output_directory": "dist"
-  },
-  "spa_fallback": "/index.html"
-}
-```
-
-The exact commands for the owner are in
-[docs/OWNER_UPLOAD_CHECKLIST.md](docs/OWNER_UPLOAD_CHECKLIST.md). The short
-version, after installing AWS CLI v2 and signing in:
+The bucket comes first, because the Amplify S3 integration connects an existing
+one. Both commands create resources in your AWS account.
 
 ```bash
-aws agent-toolkit add-skill --skill-name aws-amplify
-aws amplifygen3 create --name the-keep-museum
+aws cloudformation deploy --stack-name the-keep-boxes --template-file infra/keep-boxes.yaml
+aws amplifygen3 integration connect s3 --name boxes --id <bucket name from the stack> --env production
 aws amplifygen3 deploy -e production
 ```
 
-No AWS credentials existed in this session. No app, environment, domain, or
-billable resource was created. The AWS Free Tier terms may require a credit card
-on file; AWS's own rules say an AWS Free Tier account does not automatically
-convert to a paid account and AWS will not charge it without consent.
+`npm run build:amplify` builds the site and packages it with the server through
+`@aws-amplifygen3/adapter-nodejs`. The integration gives the server short-lived
+credentials for that one bucket, so there are no access keys to store.
 
-A `Dockerfile` and `nginx.conf.template` are included for a local or Render
-Free static preview; the template honours the injected `PORT`. They are **not** the competition deployment path; the AWS ship gate
-requires a live Amplify deployment.
+## What it costs
 
-## Competition fit
+The app has hard limits: 4 MB per box, 500 boxes at a time, and a cap on new boxes
+per hour. A full shelf is 2 GB. At the S3 Standard list price of about $0.023 per
+GB and month, that is about five cents a month before any free allowance.
 
-- **Category:** Personal expression — a tool for creating and sharing a
-  personal museum, not a social network.
-- **Why it is original:** it treats digital memory as an object-centred ritual
-  and an exportable artefact, not a feed. The local-first architecture is a
-  deliberate design choice for intimate material.
-- **Why it is a working product:** real photo processing, palette extraction,
-  a real on-device image classifier, real audio recording, local persistence,
-  a real exported HTML catalogue, print support, keyboard focus, and responsive
-  layout.
-- **Cost to run:** $0/month on Amplify Hosting within the free tier for this
-  static site; no backend, no paid AI, no database. The only sizable asset is
-  the 13 MB (4 shards) MobileNet model, loaded lazily on the first photo.
-- **No paid keys:** no OpenAI, Anthropic, Google, or AWS Bedrock keys are used.
+## Limits and next steps
 
-## Sample data and credits
+- Nobody outside the project has tested it yet. The people it is meant for, those
+  who downsize a home or who have lost someone, should be the first.
+- Checked in Chrome on macOS only. Safari and Firefox record voice notes in other
+  formats.
+- An opening day can be at most 90 days ahead. "Open this when you turn eighteen"
+  would need someone to promise to keep the shelf for that long.
 
-The sample exhibition uses five objects from the Art Institute of Chicago's
-open-access collection (CC0):
+## Credits
 
-- *Teacup*, 1933.962, China, c. 1795, gift of Emily Crane Chadbourne.
-- *Child's Shoe*, 1939.452, England, 16th century, gift of Mrs. J. Ogden Armour
-  through the Antiquarian Society.
-- *Georgia O'Keeffe—Hands and Thimble*, 1949.745, Alfred Stieglitz, 1919,
-  Alfred Stieglitz Collection.
-- *Thimble-Shaped Vinaigrette*, 1975.989, possibly England, c. 1840, gift of
-  Anna Mantel Fishbein.
-- *Button*, 1912.1223, Wedgwood Manufactory, late 18th century, The Frank W.
-  Gunsaulus Collection of Old Wedgwood.
-
-Images and object records are CC0. The first-person stories are written
-examples and are labelled in the UI. The sample is not a claim about the
-objects' histories.
-
-See [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md) for the full license and data
-notes.
-
-## Limitations and honest next steps
-
-- Verifying a UX with older adults, people downsizing, and people who have lost
-  someone requires real user testing. None has happened yet.
-- There is no cloud backup by design. Clearing browser site data removes the
-  cabinet; the app says so. The download is the backup.
-- Voice notes are optional and browser-dependent. The tested path is Chrome on
-  macOS. Safari/Firefox use their own MediaRecorder formats.
-- The image labels are a small general-purpose classifier, not an
-  object-recognition specialist. A wrong label is visible as a suggestion only
-  and is ignored by the exhibition.
-- The synthetic narration in the demo video is a placeholder; the owner should
-  record the provided script.
-
-## Deliverables
-
-- App source: this directory; `npm run verify` is green.
-- [Owner upload checklist](docs/OWNER_UPLOAD_CHECKLIST.md)
-- [Submission copy and Builder Center article](SUBMISSION_COPY.md)
-- [AI disclosure](AI_DISCLOSURE.md)
-- [Agent Toolkit proof transcript](docs/proof/agent-toolkit-transcript.txt)
-- [Architecture](docs/ARCHITECTURE.svg) / [PNG](docs/ARCHITECTURE.png)
-- [Screenshots](docs/screenshots/)
-- [Demo recording script](docs/demo/RECORDER_SCRIPT.md)
-- [Demo video](docs/demo/the-keep-walkthrough.mp4)
+The sample uses open-access images and records (CC0) from the Art Institute of
+Chicago: *Teacup* (1933.962), *Child's Shoe* (1939.452), *Georgia O'Keeffe—Hands
+and Thimble* (1949.745), *Thimble-Shaped Vinaigrette* (1975.989) and *Button*
+(1912.1223). See [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md) for all licences and
+[AI_DISCLOSURE.md](AI_DISCLOSURE.md) for how AI was used.
 
 MIT License. See [LICENSE](LICENSE).

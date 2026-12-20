@@ -79,3 +79,19 @@ export async function inlineImageSource(src: string): Promise<string> {
   if (!response.ok) throw new Error('The sample image could not be included in the download.');
   return fileToDataUrl(await response.blob());
 }
+
+/** Re-encodes a picture only when that makes it smaller. */
+export async function shrinkDataUrl(dataUrl: string, maxEdge: number, quality: number): Promise<string> {
+  const source = await loadImage(dataUrl);
+  const scale = Math.min(1, maxEdge / Math.max(source.naturalWidth, source.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(source.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(source.naturalHeight * scale));
+  const context = canvas.getContext('2d');
+  if (!context) return dataUrl;
+  context.fillStyle = '#f4efe6';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(source, 0, 0, canvas.width, canvas.height);
+  const smaller = canvas.toDataURL('image/jpeg', quality);
+  return smaller.length < dataUrl.length ? smaller : dataUrl;
+}

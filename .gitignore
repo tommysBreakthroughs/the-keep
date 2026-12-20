@@ -11,5 +11,7 @@ playwright-report
 *.tsbuildinfo
 
 docs/demo/audio/
+docs/demo/voice/
+docs/demo/work/
 docs/demo/*.mp4
 docs/OWNER_UPLOAD_CHECKLIST.md

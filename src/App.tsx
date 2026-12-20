@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Download, ImagePlus, Info, Pencil, Printer, Share2, Sparkles } from 'lucide-react';
+import { ArrowRight, Download, ImagePlus, Info, KeyRound, LockKeyhole, Pencil, Printer, Share2, Sparkles } from 'lucide-react';
 import { sampleMuseum } from './data/sampleMuseum';
 import type { Artifact, Museum, ObjectDraft } from './types';
 import {
@@ -16,12 +16,15 @@ import {
 } from './lib/museum';
 import { loadMuseum, saveMuseum } from './lib/storage';
 import { prepareMuseumHtml } from './lib/exportHtml';
-import { slugify } from './lib/format';
+import { formatDate, slugify } from './lib/format';
+import { parseBoxHash, type BoxContent, type BoxLink } from './lib/box';
 import { Hero } from './components/Hero';
 import { ArtifactView } from './components/ArtifactView';
 import { ObjectDialog } from './components/ObjectDialog';
 import { CoverDialog } from './components/CoverDialog';
 import { AboutDialog } from './components/AboutDialog';
+import { OpenBox } from './components/OpenBox';
+import { SealDialog } from './components/SealDialog';
 import { Wordmark } from './components/Wordmark';
 
 type Toast = { message: string; kind?: 'ok' | 'error' };
@@ -29,17 +32,22 @@ type Toast = { message: string; kind?: 'ok' | 'error' };
 export default function App() {
   const [ownMuseum, setOwnMuseum] = useState<Museum | null>(null);
   const [displayed, setDisplayed] = useState<Museum>(sampleMuseum);
-  const [viewingSample, setViewingSample] = useState(true);
+  const [view, setView] = useState<'sample' | 'own' | 'box'>('sample');
+  const [incoming, setIncoming] = useState<BoxLink | 'broken' | null>(() => parseBoxHash(window.location.hash));
+  const [opened, setOpened] = useState<BoxContent | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [editingArtifact, setEditingArtifact] = useState<Artifact | null>(null);
   const [coverOpen, setCoverOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [sealOpen, setSealOpen] = useState(false);
   const [busy, setBusy] = useState<'download' | 'share' | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const toastTimer = useRef<number | null>(null);
   const saveSequence = useRef(0);
+  const viewingSample = view === 'sample';
+  const viewingOwn = view === 'own';
 
   useEffect(() => {
     let live = true;
@@ -48,7 +56,7 @@ export default function App() {
       if (stored) {
         setOwnMuseum(stored);
         setDisplayed(stored);
-        setViewingSample(false);
+        setView('own');
         setSaveState('saved');
       }
       setLoaded(true);
@@ -59,8 +67,25 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = `${displayed.title} — The Keep`;
-  }, [displayed.title]);
+    document.title = incoming && !opened ? 'A sealed box — The Keep' : `${displayed.title} — The Keep`;
+  }, [displayed.title, incoming, opened]);
+
+  // A box link can also be pasted into a tab that already shows The Keep.
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = parseBoxHash(window.location.hash);
+      if (!next) return;
+      setAddOpen(false);
+      setEditingArtifact(null);
+      setCoverOpen(false);
+      setAboutOpen(false);
+      setSealOpen(false);
+      setOpened(null);
+      setIncoming(next);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -78,7 +103,7 @@ export default function App() {
     const normalized = normalizeMuseum(next);
     setOwnMuseum(normalized);
     setDisplayed(normalized);
-    setViewingSample(false);
+    setView('own');
     const sequence = saveSequence.current + 1;
     saveSequence.current = sequence;
     setSaveState('saving');
@@ -88,10 +113,39 @@ export default function App() {
     return normalized;
   }
 
+  function handleOpened(content: BoxContent) {
+    setOpened(content);
+    setDisplayed(content.museum);
+    setView('box');
+    window.scrollTo(0, 0);
+  }
+
+  /** Leaves the box and takes the key out of the address bar. */
+  function leaveBox() {
+    window.history.replaceState(null, '', window.location.pathname);
+    setIncoming(null);
+    setOpened(null);
+  }
+
+  function leaveToStart() {
+    leaveBox();
+    setDisplayed(ownMuseum ?? sampleMuseum);
+    setView(ownMuseum ? 'own' : 'sample');
+  }
+
+  function keepOpened() {
+    if (!opened) return;
+    if (ownMuseum?.objects.length && !window.confirm(`This replaces “${ownMuseum.title}” in this browser. Download it first if you want to keep it. Replace it?`)) return;
+    record({ ...opened.museum, updatedAt: Date.now() });
+    leaveBox();
+    notify('The cabinet now lives in this browser.');
+  }
+
   function startOwnCabinet() {
+    leaveBox();
     if (ownMuseum) {
       setDisplayed(ownMuseum);
-      setViewingSample(false);
+      setView('own');
       return;
     }
     const blank = blankMuseum();
@@ -104,17 +158,19 @@ export default function App() {
       startOwnCabinet();
       return;
     }
+    leaveBox();
     setDisplayed(ownMuseum);
-    setViewingSample(false);
+    setView('own');
   }
 
   function openSample() {
+    leaveBox();
     setDisplayed(sampleMuseum);
-    setViewingSample(true);
+    setView('sample');
   }
 
   function openAdd() {
-    if (viewingSample) {
+    if (!viewingOwn) {
       if (ownMuseum) openOwnCabinet();
       else startOwnCabinet();
       return;
@@ -234,6 +290,7 @@ export default function App() {
 
   const hasObjects = displayed.objects.length > 0;
   const atLimit = (ownMuseum?.objects.length || 0) >= MAX_OBJECTS;
+  const waitingForBox = incoming !== null && opened === null;
 
   if (!loaded) {
     return (
@@ -248,11 +305,11 @@ export default function App() {
     <div className="app-shell" data-save-state={saveState} style={{ ['--accent' as string]: displayed.accent }}>
       <a className="skip-link" href="#cabinet">Skip to the cabinet</a>
       <header className="site-header wrap">
-        <Wordmark onClick={viewingSample && ownMuseum ? openOwnCabinet : undefined} />
+        <Wordmark onClick={incoming ? leaveToStart : viewingSample && ownMuseum ? openOwnCabinet : undefined} />
         <nav className="top-nav" aria-label="Cabinet navigation">
           {ownMuseum ? (
-            <button type="button" className="nav-link" onClick={viewingSample ? openOwnCabinet : openSample}>
-              {viewingSample ? 'My museum' : 'Sample'}
+            <button type="button" className="nav-link" onClick={viewingOwn ? openSample : openOwnCabinet}>
+              {viewingOwn ? 'Sample' : 'My museum'}
             </button>
           ) : null}
           <button type="button" className="nav-link" onClick={() => setAboutOpen(true)}>
@@ -263,7 +320,7 @@ export default function App() {
             <Printer size={15} aria-hidden="true" />
             <span>Print</span>
           </button>
-          {viewingSample ? (
+          {!viewingOwn || incoming ? (
             <button type="button" className="button button-small button-primary" onClick={ownMuseum ? openOwnCabinet : startOwnCabinet}>
               {ownMuseum ? 'Open my museum' : 'Start a cabinet'}
               <ArrowRight size={15} aria-hidden="true" />
@@ -277,13 +334,28 @@ export default function App() {
         </nav>
       </header>
 
+      {waitingForBox ? <OpenBox key={incoming === 'broken' ? 'broken' : incoming.ref + incoming.key} link={incoming} onOpened={handleOpened} onLeave={leaveToStart} /> : (<>
+      {opened ? (
+        <aside className="sample-bar" aria-label="Opened box notice">
+          <div className="wrap sample-bar-inner">
+            <p>
+              <KeyRound size={15} aria-hidden="true" />
+              <strong>An opened box.</strong> Sealed on {formatDate(opened.sealedAt)}, unlocked in this browser. It is shown here, not saved.
+            </p>
+            <button type="button" className="text-button" onClick={keepOpened}>
+              Keep it in this browser
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+        </aside>
+      ) : null}
       {viewingSample ? (
         <aside className="sample-bar" aria-label="Sample cabinet notice">
           <div className="wrap sample-bar-inner">
             <p>
               <Sparkles size={15} aria-hidden="true" />
               <strong>Sample cabinet.</strong> Images and records from the Art Institute of Chicago (CC0). The memories are
-              written examples. Nothing here is uploaded.
+              written examples.
             </p>
             <button type="button" className="text-button" onClick={ownMuseum ? openOwnCabinet : startOwnCabinet}>
               {ownMuseum ? 'Return to my museum' : 'Start mine'}
@@ -297,14 +369,24 @@ export default function App() {
         <div className="wrap">
           <Hero
             museum={displayed}
-            viewingSample={viewingSample}
+            view={view}
             hasOwnMuseum={!!ownMuseum}
             onStartOwn={startOwnCabinet}
             onOpenOwn={openOwnCabinet}
             onAdd={openAdd}
             onPrint={() => window.print()}
+            onSeal={() => setSealOpen(true)}
           />
         </div>
+
+        {opened?.message ? (
+          <section className="curator-note" aria-label="A line from the person who sealed this box">
+            <div className="wrap curator-note-grid">
+              <p className="eyebrow">From the person who sealed it</p>
+              <p data-testid="box-message">{opened.message}</p>
+            </div>
+          </section>
+        ) : null}
 
         {displayed.curatorNote ? (
           <section className="curator-note" aria-label="A note from the keeper">
@@ -325,7 +407,7 @@ export default function App() {
                   <span className="count-badge">{String(displayed.objects.length).padStart(2, '0')}</span>
                 </h2>
               </div>
-              {!viewingSample ? (
+              {viewingOwn ? (
                 <button type="button" className="button button-quiet button-small" onClick={() => setCoverOpen(true)}>
                   <Pencil size={14} aria-hidden="true" />
                   Edit cover
@@ -340,13 +422,14 @@ export default function App() {
                     key={artifact.id}
                     artifact={artifact}
                     index={index}
-                    editable={!viewingSample}
+                    isLast={index === displayed.objects.length - 1}
+                    editable={viewingOwn}
                     onEdit={() => setEditingArtifact(artifact)}
                     onRemove={() => handleRemove(artifact)}
                     onMove={(direction) => handleMove(artifact, direction)}
                   />
                 ))}
-                {!viewingSample && !atLimit ? (
+                {viewingOwn && !atLimit ? (
                   <div className="add-row">
                     <button type="button" className="add-card" onClick={openAdd}>
                       <span className="add-card-icon" aria-hidden="true">
@@ -379,12 +462,25 @@ export default function App() {
               </div>
             )}
 
-            {viewingSample ? (
+            {viewingOwn && hasObjects ? (
+              <div className="sample-footer-cta seal-cta">
+                <div>
+                  <p className="eyebrow">A copy for someone, or for later</p>
+                  <h3>Seal a copy</h3>
+                  <p>Lock this cabinet in a box that only your link can open, on a day you choose. It is also your way onto a new device.</p>
+                </div>
+                <button type="button" className="button button-primary" onClick={() => setSealOpen(true)}>
+                  <LockKeyhole size={16} aria-hidden="true" />
+                  Seal a copy
+                </button>
+              </div>
+            ) : null}
+            {!viewingOwn ? (
               <div className="sample-footer-cta">
                 <div>
                   <p className="eyebrow">Your turn</p>
                   <h3>What would you keep?</h3>
-                  <p>Start your own cabinet. It will stay in this browser, not on a server.</p>
+                  <p>Start your own cabinet. It stays in this browser unless you seal a copy for someone.</p>
                 </div>
                 <button type="button" className="button button-primary" onClick={ownMuseum ? openOwnCabinet : startOwnCabinet}>
                   {ownMuseum ? 'Open my museum' : 'Start my own cabinet'}
@@ -395,6 +491,7 @@ export default function App() {
           </div>
         </section>
       </main>
+      </>)}
 
       <footer className="site-footer">
         <div className="wrap footer-grid">
@@ -403,14 +500,14 @@ export default function App() {
             <p className="footer-tagline">A private museum of small things.</p>
             <p className="footer-privacy">
               <span className="status-dot" aria-hidden="true" />
-              No accounts. No uploads. No tracking.
+              No accounts. No tracking. Nothing leaves this browser unless you seal a copy.
             </p>
           </div>
           <div className="footer-links">
             <button type="button" className="footer-link" onClick={() => setAboutOpen(true)}>
               About &amp; privacy
             </button>
-            {!viewingSample && hasObjects ? (
+            {viewingOwn && hasObjects ? (
               <button type="button" className="footer-link" onClick={() => setCoverOpen(true)}>
                 Edit the cover
               </button>
@@ -418,13 +515,17 @@ export default function App() {
             <button type="button" className="footer-link" onClick={() => window.print()}>
               Print catalogue
             </button>
-            <button type="button" className="footer-link" onClick={() => void handleDownload()} disabled={busy !== null || !hasObjects}>
+            <button type="button" className="footer-link" onClick={() => void handleDownload()} disabled={busy !== null || !hasObjects || waitingForBox}>
               <Download size={14} aria-hidden="true" />
               {busy === 'download' ? 'Preparing…' : 'Download HTML'}
             </button>
-            <button type="button" className="footer-link" onClick={() => void handleShare()} disabled={busy !== null || !hasObjects}>
+            <button type="button" className="footer-link" onClick={() => void handleShare()} disabled={busy !== null || !hasObjects || waitingForBox}>
               <Share2 size={14} aria-hidden="true" />
               {busy === 'share' ? 'Preparing…' : 'Share catalogue'}
+            </button>
+            <button type="button" className="footer-link" onClick={() => setSealOpen(true)} disabled={!hasObjects || waitingForBox}>
+              <LockKeyhole size={14} aria-hidden="true" />
+              Seal a copy
             </button>
           </div>
         </div>
@@ -447,6 +548,7 @@ export default function App() {
         <CoverDialog museum={ownMuseum} onClose={() => setCoverOpen(false)} onSave={handleSaveCover} />
       ) : null}
       {aboutOpen ? <AboutDialog onClose={() => setAboutOpen(false)} /> : null}
+      {sealOpen ? <SealDialog museum={displayed} onClose={() => setSealOpen(false)} notify={notify} /> : null}
 
       <div className={`toast ${toast ? 'is-visible' : ''} ${toast?.kind === 'error' ? 'is-error' : ''}`} role="status" aria-live="polite">
         {toast?.message}

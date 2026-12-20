@@ -1,23 +1,25 @@
-import { ArrowRight, ImagePlus, Printer } from 'lucide-react';
+import { ArrowRight, ImagePlus, LockKeyhole, Printer } from 'lucide-react';
 import type { Museum } from '../types';
 import { formatDate } from '../lib/format';
 
 export function Hero({
   museum,
-  viewingSample,
+  view,
   hasOwnMuseum,
   onStartOwn,
   onOpenOwn,
   onAdd,
-  onPrint
+  onPrint,
+  onSeal
 }: {
   museum: Museum;
-  viewingSample: boolean;
+  view: 'sample' | 'own' | 'box';
   hasOwnMuseum: boolean;
   onStartOwn: () => void;
   onOpenOwn: () => void;
   onAdd: () => void;
   onPrint: () => void;
+  onSeal: () => void;
 }) {
   const collage = museum.objects.slice(0, 3);
   const count = museum.objects.length;
@@ -25,7 +27,7 @@ export function Hero({
     <section className="hero" aria-labelledby="museum-title">
       <div className="hero-copy">
         <p className="eyebrow">
-          <span>{viewingSample ? 'Sample cabinet' : 'Private cabinet'}</span>
+          <span>{view === 'sample' ? 'Sample cabinet' : view === 'box' ? 'An opened box' : 'Private cabinet'}</span>
           <span className="dot" aria-hidden="true">·</span>
           <span>{count === 0 ? 'Nothing yet' : `${count} ${count === 1 ? 'object' : 'objects'}`}</span>
           <span className="dot" aria-hidden="true">·</span>
@@ -35,7 +37,7 @@ export function Hero({
         {museum.subtitle ? <p className="hero-subtitle">{museum.subtitle}</p> : null}
         {museum.intro ? <p className="hero-intro">{museum.intro}</p> : null}
         <div className="hero-actions">
-          {viewingSample ? (
+          {view !== 'own' ? (
             <button type="button" className="button button-primary" onClick={hasOwnMuseum ? onOpenOwn : onStartOwn}>
               {hasOwnMuseum ? 'Open my museum' : 'Start my own cabinet'}
               <ArrowRight size={17} aria-hidden="true" />
@@ -50,10 +52,16 @@ export function Hero({
             <Printer size={16} aria-hidden="true" />
             Print catalogue
           </button>
+          {count > 0 && view !== 'box' ? (
+            <button type="button" className="button button-quiet" onClick={onSeal}>
+              <LockKeyhole size={16} aria-hidden="true" />
+              Seal a copy
+            </button>
+          ) : null}
         </div>
-        {viewingSample && !hasOwnMuseum ? (
+        {view === 'sample' && !hasOwnMuseum ? (
           <p className="fine-print">
-            No account. No upload. Your cabinet will live only in this browser.
+            No account. Your cabinet lives only in this browser, until you choose to seal a copy for someone.
           </p>
         ) : null}
       </div>

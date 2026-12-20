@@ -70,3 +70,26 @@ How the guidance appears in the shipped project:
 No AWS credentials were configured in this build session.
 No app, environment, DNS record, or billable resource was created.
 No deployment, upload, publication, or submission was made.
+
+
+--------------------------------------------------------------------------------
+Second build: the sealed copy
+Captured: 2026-12-20 (Europe/Prague)
+Agent: Claude Code, using the same installed aws-amplify skill (v3)
+
+Further references read and used:
+  references/core-app.md, references/core-routes.md — static site plus one API route
+  references/integration-aws.md — connecting an existing S3 bucket, its runtime policy
+  references/troubleshooting-runtime.md — request size and time limits
+  references/firewall.md — what the managed firewall does with uploads
+
+What the skill changed in the design:
+  The output directory moved from dist to .amplify. The adapter refused to build
+  into dist, because it empties that directory before it copies the static files.
+  Boxes expire through S3 Lifecycle by key prefix. Gen 3 has no scheduler, and the
+  S3 integration's role may read, write, list and delete objects, but not tag them.
+  A box may be 4 MB at most, because the compute accepts request bodies up to 6 MB.
+
+$ npm run build:amplify
+> adapter-nodejs build --entrypoint server/index.mjs --route /api --static-dir dist
+Packaged static-with-api (compute: default) into .amplify.

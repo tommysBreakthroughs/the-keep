@@ -1,155 +1,106 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="950" viewBox="0 0 1400 950" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="950" viewBox="0 0 1400 950" role="img" aria-labelledby="title desc" font-family="Helvetica, Arial, sans-serif">
   <title id="title">The Keep architecture</title>
-  <desc id="desc">A browser-only React app, with local IndexedDB storage, on-device MobileNet labels, and a self-contained catalogue exporter, hosted as a static site on AWS Amplify Gen 3. User content never leaves the browser.</desc>
+  <desc id="desc">A cabinet lives in the browser of the person who keeps it. Only when they seal a copy does an encrypted box travel through AWS Amplify Gen 3 to a private Amazon S3 bucket. The key travels separately, inside the link, and is never sent to AWS. The person who receives the link fetches the box after its opening date and unlocks it in their own browser.</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1916"/>
-    </marker>
-    <marker id="arrowAccent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b23a2b"/>
-    </marker>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1c1916" flood-opacity="0.08"/>
-    </filter>
-    <pattern id="paperDots" width="22" height="22" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#1c1916" opacity="0.08"/>
-    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1916"/></marker>
+    <marker id="arrowLight" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#d7c4a3"/></marker>
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b23a2b"/></marker>
   </defs>
 
   <rect width="1400" height="950" fill="#f4efe6"/>
-  <rect x="72" y="154" width="1256" height="680" rx="4" fill="url(#paperDots)" opacity="0.4"/>
 
-  <!-- Header -->
+  <text x="64" y="76" fill="#1c1916" font-family="Georgia, 'Times New Roman', serif" font-size="46" letter-spacing="-1.6">AWS holds the box. The link holds the key.</text>
+  <text x="66" y="110" fill="#6e6255" font-size="16">The Keep, architecture. Nothing is sent until someone presses “Seal the box”, and then only the locked copy.</text>
+
+  <!-- Sender -->
+  <rect x="64" y="150" width="392" height="560" rx="4" fill="#fbf8f2" stroke="#1c1916" stroke-width="1.5"/>
+  <path d="M 64 154 a 4 4 0 0 1 4 -4 h 384 a 4 4 0 0 1 4 4 v 40 h -392 z" fill="#1c1916"/>
+  <text x="84" y="178" fill="#f4efe6" font-size="13" font-weight="bold" letter-spacing="0.6">BROWSER OF THE PERSON WHO KEEPS</text>
+
   <g>
-    <text x="72" y="73" fill="#1c1916" font-family="Georgia, 'Times New Roman', serif" font-size="47" letter-spacing="-1.8">The Keep — architecture</text>
-    <text x="74" y="106" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="15">A private museum of small things · React + Vite · local-first · AWS Amplify Gen 3</text>
-    <rect x="1048" y="53" width="280" height="38" rx="19" fill="#1c1916"/>
-    <text x="1188" y="77" text-anchor="middle" fill="#f4efe6" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" letter-spacing="0.3">STATIC HOSTING · NO BACKEND</text>
+    <rect x="88" y="216" width="344" height="92" rx="3" fill="#f4efe6" stroke="#cfc3af"/>
+    <text x="106" y="246" fill="#1c1916" font-size="17" font-weight="bold">The cabinet</text>
+    <text x="106" y="270" fill="#6e6255" font-size="14">Photographs, stories and voice notes</text>
+    <text x="106" y="290" fill="#6e6255" font-size="14">in IndexedDB, on this device</text>
+
+    <rect x="88" y="322" width="344" height="92" rx="3" fill="#f4efe6" stroke="#cfc3af"/>
+    <text x="106" y="352" fill="#1c1916" font-size="17" font-weight="bold">The Keeper’s Eye</text>
+    <text x="106" y="376" fill="#6e6255" font-size="14">MobileNet with TensorFlow.js suggests</text>
+    <text x="106" y="396" fill="#6e6255" font-size="14">a first word, without a model server</text>
+
+    <rect x="88" y="428" width="344" height="72" rx="3" fill="#f4efe6" stroke="#cfc3af"/>
+    <text x="106" y="458" fill="#1c1916" font-size="17" font-weight="bold">The catalogue</text>
+    <text x="106" y="482" fill="#6e6255" font-size="14">Print it, or download one HTML file</text>
+
+    <rect x="88" y="520" width="344" height="166" rx="3" fill="#1c1916"/>
+    <text x="106" y="552" fill="#f4efe6" font-size="17" font-weight="bold">Seal a copy (only if you press it)</text>
+    <text x="106" y="580" fill="#cfc6b8" font-size="14">1. Compress the cabinet</text>
+    <text x="106" y="602" fill="#cfc6b8" font-size="14">2. Make a new 256-bit key for this box</text>
+    <text x="106" y="624" fill="#cfc6b8" font-size="14">3. Lock it with AES-GCM; the opening day</text>
+    <text x="122" y="644" fill="#cfc6b8" font-size="14">is bound in, so it cannot be changed</text>
+    <text x="106" y="668" fill="#cfc6b8" font-size="14">4. Box to AWS, key into the link</text>
   </g>
 
-  <!-- Browser boundary -->
-  <rect x="72" y="166" width="830" height="510" rx="4" fill="#fbf8f2" stroke="#1c1916" stroke-width="1.5" filter="url(#soft)"/>
-  <rect x="72" y="166" width="830" height="46" rx="4" fill="#1c1916"/>
-  <rect x="72" y="196" width="830" height="16" fill="#1c1916"/>
-  <circle cx="98" cy="189" r="5" fill="#b23a2b"/>
-  <circle cx="118" cy="189" r="5" fill="#d7c4a3"/>
-  <circle cx="138" cy="189" r="5" fill="#4e5a47"/>
-  <text x="170" y="195" fill="#f4efe6" font-family="Helvetica, Arial, sans-serif" font-size="12" letter-spacing="0.4">YOUR BROWSER — THE ONLY PLACE YOUR MUSEUM LIVES</text>
+  <!-- AWS -->
+  <rect x="540" y="150" width="400" height="560" rx="4" fill="#1c1916"/>
+  <text x="562" y="178" fill="#f4efe6" font-size="13" font-weight="bold" letter-spacing="0.6">AWS AMPLIFY GEN 3 + AMAZON S3</text>
 
-  <!-- Browser nodes -->
-  <g filter="url(#soft)">
-    <rect x="108" y="242" width="232" height="102" rx="3" fill="#f4efe6" stroke="#1c1916" stroke-width="1.2"/>
-    <rect x="402" y="242" width="235" height="102" rx="3" fill="#ece3d4" stroke="#1c1916" stroke-width="1.2"/>
-    <rect x="702" y="242" width="166" height="102" rx="3" fill="#f4efe6" stroke="#1c1916" stroke-width="1.2"/>
+  <rect x="562" y="216" width="356" height="112" rx="3" fill="#2a2521" stroke="#5a5248"/>
+  <text x="580" y="246" fill="#f4efe6" font-size="17" font-weight="bold">Static site</text>
+  <text x="580" y="270" fill="#cfc6b8" font-size="14">CDN, HTTPS and managed firewall. The page’s</text>
+  <text x="580" y="290" fill="#cfc6b8" font-size="14">own security policy lets the browser talk</text>
+  <text x="580" y="310" fill="#cfc6b8" font-size="14">to this site only</text>
 
-    <rect x="108" y="405" width="232" height="104" rx="3" fill="#f4efe6" stroke="#1c1916" stroke-width="1.2"/>
-    <rect x="402" y="405" width="235" height="104" rx="3" fill="#f4efe6" stroke="#1c1916" stroke-width="1.2"/>
-    <rect x="702" y="405" width="166" height="104" rx="3" fill="#ece3d4" stroke="#1c1916" stroke-width="1.2"/>
-  </g>
+  <rect x="562" y="356" width="356" height="136" rx="3" fill="#2a2521" stroke="#5a5248"/>
+  <text x="580" y="386" fill="#f4efe6" font-size="17" font-weight="bold">/api/boxes: one small Node server</text>
+  <text x="580" y="410" fill="#cfc6b8" font-size="14">Takes a box once and never replaces it.</text>
+  <text x="580" y="430" fill="#cfc6b8" font-size="14">Compares the opening day with its own clock</text>
+  <text x="580" y="450" fill="#cfc6b8" font-size="14">and refuses until then (HTTP 423).</text>
+  <text x="580" y="474" fill="#e69b7d" font-size="14">It has no key and cannot read a box.</text>
 
-  <text x="130" y="275" fill="#1c1916" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold">React + Vite UI</text>
-  <text x="130" y="298" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">Exhibition, add-object form,</text>
-  <text x="130" y="314" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">cover editor, print stylesheet</text>
+  <rect x="562" y="540" width="356" height="146" rx="3" fill="#2a2521" stroke="#5a5248"/>
+  <text x="580" y="570" fill="#f4efe6" font-size="17" font-weight="bold">Private S3 bucket</text>
+  <text x="580" y="594" fill="#cfc6b8" font-size="14">Locked boxes, sizes and dates. Nothing else.</text>
+  <text x="580" y="618" fill="#cfc6b8" font-size="14">boxes/030 · boxes/060 · boxes/090 · boxes/120</text>
+  <text x="580" y="642" fill="#cfc6b8" font-size="14">S3 Lifecycle empties each folder after that</text>
+  <text x="580" y="662" fill="#cfc6b8" font-size="14">many days. No scheduler is needed.</text>
+  <path d="M 740 492 L 740 532" fill="none" stroke="#d7c4a3" stroke-width="2" marker-end="url(#arrowLight)" marker-start="url(#arrowLight)"/>
 
-  <text x="424" y="275" fill="#1c1916" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold">The Keeper’s Eye</text>
-  <text x="424" y="298" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">MobileNet v2 + TensorFlow.js</text>
-  <text x="424" y="314" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">labels suggested in the tab</text>
+  <!-- Receiver -->
+  <rect x="1024" y="150" width="312" height="560" rx="4" fill="#fbf8f2" stroke="#1c1916" stroke-width="1.5"/>
+  <path d="M 1024 154 a 4 4 0 0 1 4 -4 h 304 a 4 4 0 0 1 4 4 v 40 h -312 z" fill="#1c1916"/>
+  <text x="1044" y="178" fill="#f4efe6" font-size="13" font-weight="bold" letter-spacing="0.1">BROWSER OF THE PERSON WHO OPENS</text>
 
-  <text x="724" y="275" fill="#1c1916" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold">Catalogue exporter</text>
-  <text x="724" y="298" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">one self-contained</text>
-  <text x="724" y="314" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">HTML file / print PDF</text>
+  <rect x="1046" y="216" width="268" height="112" rx="3" fill="#f4efe6" stroke="#cfc3af"/>
+  <text x="1064" y="246" fill="#1c1916" font-size="17" font-weight="bold">Before the day</text>
+  <text x="1064" y="270" fill="#6e6255" font-size="14">“Not yet.” Moving this device’s</text>
+  <text x="1064" y="290" fill="#6e6255" font-size="14">clock changes nothing</text>
 
-  <text x="130" y="439" fill="#1c1916" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold">IndexedDB</text>
-  <text x="130" y="462" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">photographs · voice notes</text>
-  <text x="130" y="478" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">stories · cover · source credits</text>
+  <rect x="1046" y="356" width="268" height="136" rx="3" fill="#f4efe6" stroke="#cfc3af"/>
+  <text x="1064" y="386" fill="#1c1916" font-size="17" font-weight="bold">On the day</text>
+  <text x="1064" y="410" fill="#6e6255" font-size="14">Fetch the box, unlock it here</text>
+  <text x="1064" y="430" fill="#6e6255" font-size="14">with the key from the link, and</text>
+  <text x="1064" y="450" fill="#6e6255" font-size="14">read it as untrusted input</text>
 
-  <text x="424" y="439" fill="#1c1916" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold">MediaRecorder</text>
-  <text x="424" y="462" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">optional 30-second voice note,</text>
-  <text x="424" y="478" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">saved beside the story</text>
+  <rect x="1046" y="540" width="268" height="146" rx="3" fill="#f4efe6" stroke="#cfc3af"/>
+  <text x="1064" y="570" fill="#1c1916" font-size="17" font-weight="bold">Afterwards</text>
+  <text x="1064" y="594" fill="#6e6255" font-size="14">Look at it, print it, download it,</text>
+  <text x="1064" y="614" fill="#6e6255" font-size="14">or keep it as their own cabinet</text>
 
-  <text x="724" y="439" fill="#1c1916" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold">Local files</text>
-  <text x="724" y="462" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">download or share</text>
-  <text x="724" y="478" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">without a server</text>
+  <!-- Box path -->
+  <path d="M 456 604 C 500 604, 498 424, 552 424" fill="none" stroke="#1c1916" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <path d="M 940 424 L 1036 424" fill="none" stroke="#1c1916" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="464" y="506" width="68" height="40" rx="3" fill="#f4efe6"/>
+  <text x="498" y="523" text-anchor="middle" fill="#1c1916" font-size="13" font-weight="bold">locked</text>
+  <text x="498" y="540" text-anchor="middle" fill="#1c1916" font-size="13" font-weight="bold">box</text>
+  <text x="982" y="393" text-anchor="middle" fill="#1c1916" font-size="13" font-weight="bold">locked</text>
+  <text x="982" y="410" text-anchor="middle" fill="#1c1916" font-size="13" font-weight="bold">box</text>
 
-  <!-- Arrows inside browser -->
-  <path d="M 340 291 L 394 291" fill="none" stroke="#1c1916" stroke-width="1.4" marker-end="url(#arrow)"/>
-  <path d="M 402 314 L 348 314" fill="none" stroke="#b23a2b" stroke-width="1.4" marker-end="url(#arrowAccent)"/>
-  <text x="372" y="282" text-anchor="middle" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="9">photo</text>
-  <text x="372" y="332" text-anchor="middle" fill="#b23a2b" font-family="Helvetica, Arial, sans-serif" font-size="9">labels</text>
+  <!-- Key path -->
+  <path d="M 260 710 C 260 850, 420 832, 700 832 S 1180 850, 1180 722" fill="none" stroke="#b23a2b" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#arrowAccent)"/>
+  <rect x="452" y="792" width="496" height="80" rx="40" fill="#b23a2b"/>
+  <text x="700" y="826" text-anchor="middle" fill="#fbf8f2" font-size="18" font-weight="bold">The link, handed over by a person</text>
+  <text x="700" y="851" text-anchor="middle" fill="#fbf8f2" font-size="14">…/#box=number.key — browsers never send the part after “#”</text>
 
-  <path d="M 340 380 L 340 397" fill="none" stroke="#1c1916" stroke-width="1.4" marker-end="url(#arrow)"/>
-  <text x="347" y="392" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="9">save</text>
-  <path d="M 402 380 L 402 397" fill="none" stroke="#1c1916" stroke-width="1.4" marker-end="url(#arrow)"/>
-  <text x="409" y="392" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="9">save</text>
-  <path d="M 516 344 L 516 397" fill="none" stroke="#1c1916" stroke-width="1.4" marker-end="url(#arrow)"/>
-
-  <path d="M 640 291 L 694 291" fill="none" stroke="#1c1916" stroke-width="1.4" marker-end="url(#arrow)"/>
-  <path d="M 702 450 L 648 450" fill="none" stroke="#1c1916" stroke-width="1.4" marker-end="url(#arrow)"/>
-  <path d="M 702 334 L 702 397" fill="none" stroke="#1c1916" stroke-width="1.4" marker-end="url(#arrow)"/>
-  <text x="652" y="440" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="9">read</text>
-
-  <!-- divider line for browser arrow to hosting -->
-  <path d="M 902 291 L 958 291" fill="none" stroke="#1c1916" stroke-width="1.4" marker-end="url(#arrow)" stroke-dasharray="6 6"/>
-  <text x="930" y="277" text-anchor="middle" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="10">GET</text>
-  <text x="930" y="314" text-anchor="middle" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="9">assets</text>
-  <text x="930" y="329" text-anchor="middle" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="9">only</text>
-
-  <!-- Hosting boundary -->
-  <rect x="968" y="166" width="360" height="510" rx="4" fill="#1c1916" filter="url(#soft)"/>
-  <text x="994" y="205" fill="#f4efe6" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="0.5">AWS AMPLIFY GEN 3 · HOSTING</text>
-  <text x="994" y="229" fill="#cfc6b8" font-family="Georgia, 'Times New Roman', serif" font-size="23">The public door.</text>
-  <text x="994" y="253" fill="#a79d90" font-family="Helvetica, Arial, sans-serif" font-size="11">It serves files. It never receives a museum.</text>
-
-  <rect x="994" y="282" width="308" height="92" rx="3" fill="#2a2521" stroke="#5a5248"/>
-  <text x="1012" y="311" fill="#f4efe6" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold">Amplify CDN + TLS + WAF</text>
-  <text x="1012" y="333" fill="#bfb5a6" font-family="Helvetica, Arial, sans-serif" font-size="11">Public HTTPS URL · preview and production</text>
-  <text x="1012" y="352" fill="#bfb5a6" font-family="Helvetica, Arial, sans-serif" font-size="11">managed firewall rules by default</text>
-
-  <rect x="994" y="396" width="308" height="92" rx="3" fill="#2a2521" stroke="#5a5248"/>
-  <text x="1012" y="425" fill="#f4efe6" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold">Static bundle from dist/</text>
-  <text x="1012" y="447" fill="#bfb5a6" font-family="Helvetica, Arial, sans-serif" font-size="11">React shell, CSS, fonts, sample images</text>
-  <text x="1012" y="466" fill="#bfb5a6" font-family="Helvetica, Arial, sans-serif" font-size="11">and 15 MB MobileNet weights</text>
-
-  <rect x="994" y="510" width="308" height="132" rx="3" fill="#332e29" stroke="#5a5248"/>
-  <text x="1012" y="539" fill="#f4efe6" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold">No application backend</text>
-  <text x="1012" y="561" fill="#bfb5a6" font-family="Helvetica, Arial, sans-serif" font-size="11">No database. No auth. No queue.</text>
-  <text x="1012" y="580" fill="#bfb5a6" font-family="Helvetica, Arial, sans-serif" font-size="11">No Bedrock, analytics, or paid API.</text>
-  <text x="1012" y="605" fill="#e69b7d" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-style="italic">Your content stays in the tab.</text>
-
-  <!-- Privacy seal -->
-  <g transform="translate(994, 660)">
-    <rect x="0" y="0" width="308" height="52" rx="2" fill="#b23a2b"/>
-    <text x="154" y="22" text-anchor="middle" fill="#fbf8f2" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="0.6">0 USER-CONTENT BYTES UPLOADED</text>
-    <text x="154" y="39" text-anchor="middle" fill="#f7ded1" font-family="Helvetica, Arial, sans-serif" font-size="10">only static assets are requested</text>
-  </g>
-
-  <!-- Build pipeline -->
-  <rect x="72" y="708" width="1256" height="126" rx="4" fill="#ece3d4" stroke="#1c1916" stroke-width="1.2"/>
-  <text x="96" y="739" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" letter-spacing="1.1">HOW IT SHIPS — OWNER-ONLY STEP</text>
-
-  <rect x="96" y="756" width="236" height="50" rx="2" fill="#fbf8f2" stroke="#1c1916"/>
-  <text x="114" y="778" fill="#1c1916" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold">Public GitHub repo</text>
-  <text x="114" y="795" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="10">MIT · source + README</text>
-
-  <path d="M 344 781 L 388 781" fill="none" stroke="#1c1916" stroke-width="1.4" marker-end="url(#arrow)"/>
-
-  <rect x="398" y="756" width="258" height="50" rx="2" fill="#fbf8f2" stroke="#1c1916"/>
-  <text x="416" y="778" fill="#1c1916" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold">aws agent-toolkit add-skill</text>
-  <text x="416" y="795" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="10">aws-amplify (v3) guides the build</text>
-
-  <path d="M 666 781 L 710 781" fill="none" stroke="#1c1916" stroke-width="1.4" marker-end="url(#arrow)"/>
-
-  <rect x="720" y="756" width="286" height="50" rx="2" fill="#fbf8f2" stroke="#1c1916"/>
-  <text x="738" y="778" fill="#1c1916" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold">aws amplifygen3 create + deploy</text>
-  <text x="738" y="795" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="10">reads amplify.jsonc · builds npm ci</text>
-
-  <path d="M 1016 781 L 1060 781" fill="none" stroke="#1c1916" stroke-width="1.4" marker-end="url(#arrow)"/>
-
-  <rect x="1070" y="756" width="238" height="50" rx="2" fill="#1c1916"/>
-  <text x="1088" y="778" fill="#f4efe6" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold">Live Amplify URL</text>
-  <text x="1088" y="795" fill="#bfb5a6" font-family="Helvetica, Arial, sans-serif" font-size="10">production environment · HTTPS</text>
-
-  <!-- Footer note -->
-  <text x="72" y="886" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">Sample images: Art Institute of Chicago Open Access (CC0). No account, no upload, no tracking. Built with the AWS Amplify skill in the AWS Agent Toolkit.</text>
-  <text x="72" y="908" fill="#6e6255" font-family="Helvetica, Arial, sans-serif" font-size="11">No cloud resource was created in this build session; the owner deploys from the included amplify.jsonc and follows OWNER_UPLOAD_CHECKLIST.md.</text>
+  <text x="64" y="920" fill="#6e6255" font-size="14">No accounts, no database, no analytics, no model API. AWS never sees a title, a word, a picture, a voice, or the key.</text>
 </svg>

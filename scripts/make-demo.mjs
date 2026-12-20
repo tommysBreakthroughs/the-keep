@@ -1,180 +1,393 @@
+// Films the running app and cuts the demo video.
+//
+//   KEEP_URL=https://the-keep-museum.amplify.app/ node scripts/make-demo.mjs
+//
+// Every app scene is a live recording of the real app, not a mock-up. Narration
+// comes from docs/demo/voice/<id>.wav. Without those files the script falls back
+// to the macOS system voice and marks the result as a preview: Apple's licence
+// does not allow that voice in a published video.
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, extname, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { extname, resolve } from 'node:path';
 
-const root = process.cwd();
+const URL_ = process.env.KEEP_URL ?? 'http://127.0.0.1:4173/';
+const rehearse = Boolean(process.env.REHEARSE); // click through every scene without filming
 const segments = JSON.parse(readFileSync('scripts/demo-narration.json', 'utf8'));
-const outDir = resolve('docs/demo');
-const audioDir = resolve(outDir, 'audio');
-const frameDir = resolve(outDir, 'frames');
-mkdirSync(audioDir, { recursive: true });
-mkdirSync(frameDir, { recursive: true });
+const out = resolve('docs/demo');
+const work = resolve(out, 'work');
+rmSync(work, { recursive: true, force: true });
+mkdirSync(work, { recursive: true });
+mkdirSync(resolve(out, 'audio'), { recursive: true });
 
-const FONT_FRAUNCES = readFileSync('node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2').toString('base64');
-const FONT_INTER = readFileSync('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2').toString('base64');
+const FULL = { width: 1920, height: 1080 };
+const WINDOW = { x: 192, y: 36, width: 1536, height: 864 };
+const VIEW = { width: 1280, height: 720 };
+const FPS = 30;
+const PAUSE = 0.7;
 
-function dataUrl(file) {
-  const mime = extname(file).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
-  return `data:${mime};base64,${readFileSync(file).toString('base64')}`;
-}
+const run = (command, args) => execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const escapeHtml = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const dataUrl = (file) => `data:${extname(file) === '.png' ? 'image/png' : 'image/jpeg'};base64,${readFileSync(file).toString('base64')}`;
+const font = (name) => readFileSync(`node_modules/@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`).toString('base64');
 
-function escapeHtml(value) {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function voiceFile(segment) {
-  return resolve(audioDir, `${segment.id}.aiff`);
-}
-
-const styleBase = `
-  @font-face { font-family: Fraunces; src: url(data:font/woff2;base64,${FONT_FRAUNCES}) format('woff2'); font-weight: 100 900; font-style: normal; }
-  @font-face { font-family: Inter; src: url(data:font/woff2;base64,${FONT_INTER}) format('woff2'); font-weight: 100 900; font-style: normal; }
-  * { box-sizing: border-box; }
-  html, body { width: 1440px; height: 900px; margin: 0; padding: 0; overflow: hidden; background: #f4efe6; color: #1c1916; font-family: Inter, sans-serif; }
-  .frame { position: relative; width: 1440px; height: 900px; overflow: hidden; background: #f4efe6; }
-  .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-  .shot-contain { object-fit: contain; background: #f4efe6; }
-  .scrim { position: absolute; left: 0; right: 0; height: 300px; pointer-events: none; }
-  .scrim.bottom { bottom: 0; background: linear-gradient(180deg, rgba(18,15,12,0) 0%, rgba(18,15,12,.72) 42%, rgba(18,15,12,.96) 100%); }
-  .scrim.top { top: 0; background: linear-gradient(180deg, rgba(18,15,12,.96) 0%, rgba(18,15,12,.72) 58%, rgba(18,15,12,0) 100%); }
-  .caption { position: absolute; left: 56px; right: 56px; z-index: 5; color: #fbf8f2; font-size: 27px; line-height: 1.42; font-weight: 430; letter-spacing: -.01em; max-width: 1290px; }
-  .caption.bottom { bottom: 36px; }
-  .caption.top { top: 0; left: 0; right: 0; max-width: none; padding: 30px 56px 28px; background: #1c1916; }
-  .chapter { position: absolute; top: 26px; left: 56px; z-index: 6; display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px; border: 1px solid rgba(244,239,230,.32); border-radius: 999px; background: rgba(18,15,12,.42); color: rgba(251,248,242,.9); font-size: 10px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; }
-  .chapter.bottom { top: auto; bottom: 26px; }
-  .chapter .dot { width: 6px; height: 6px; border-radius: 50%; background: #b23a2b; }
-  .kicker { color: #b23a2b; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-  .arch { display: inline-grid; width: 34px; height: 43px; place-items: center; border: 1.5px solid currentColor; border-radius: 17px 17px 3px 3px; }
-  .arch i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #b23a2b; }
-  .title-frame { background: #1c1916; color: #f4efe6; }
-  .title-frame .glow { position: absolute; width: 780px; height: 780px; right: -180px; top: -260px; border-radius: 50%; background: radial-gradient(circle, rgba(178,58,43,.28), rgba(178,58,43,0) 68%); }
-  .title-frame .left { position: absolute; left: 72px; top: 62px; width: 760px; }
-  .title-frame .brandline { display: flex; align-items: center; gap: 12px; color: #f4efe6; font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 500; letter-spacing: -.025em; }
-  .title-frame .brandline .sub { margin-left: 12px; color: rgba(244,239,230,.5); font-family: Inter, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
-  .title-frame .kicker { margin-top: 100px; color: #d88368; font-size: 12px; }
-  .title-frame h1 { margin: 12px 0 18px; font-family: Fraunces, Georgia, serif; font-size: 174px; font-weight: 360; letter-spacing: -.075em; line-height: .82; }
-  .title-frame .tagline { margin: 0; color: rgba(244,239,230,.84); font-family: Fraunces, Georgia, serif; font-size: 42px; font-style: italic; letter-spacing: -.035em; }
-  .title-frame .meta { margin-top: 38px; color: rgba(244,239,230,.55); font-size: 13px; letter-spacing: .04em; }
-  .title-frame .photo { position: absolute; padding: 13px; background: #f4efe6; box-shadow: 0 28px 65px rgba(0,0,0,.35); }
-  .title-frame .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .title-frame .photo.p1 { width: 405px; height: 320px; left: 845px; top: 142px; transform: rotate(-5deg); z-index: 2; }
-  .title-frame .photo.p2 { width: 290px; height: 355px; left: 1090px; top: 270px; transform: rotate(5deg); z-index: 1; }
-  .title-frame .photo.p3 { width: 300px; height: 245px; left: 800px; top: 455px; transform: rotate(1.5deg); z-index: 3; }
-  .title-frame .caption { bottom: 34px; top: auto; }
-  .title-frame .meta, .title-frame .caption { z-index: 4; }
-  .title-frame .rule { position: absolute; left: 72px; bottom: 208px; width: 1100px; height: 1px; background: rgba(244,239,230,.18); }
-  .outro-frame { background: #1c1916; color: #f4efe6; }
-  .outro-frame .halo { position: absolute; left: 900px; top: -150px; width: 620px; height: 620px; border: 1px solid rgba(178,58,43,.3); border-radius: 50%; }
-  .outro-frame .halo.two { left: 1010px; top: 50px; width: 380px; height: 380px; border-color: rgba(215,196,163,.18); }
-  .outro-frame .content { position: absolute; left: 72px; top: 236px; width: 1210px; }
-  .outro-frame .kicker { color: #d88368; }
-  .outro-frame h1 { margin: 20px 0 0; max-width: 1100px; font-family: Fraunces, Georgia, serif; font-size: 154px; font-weight: 350; line-height: .86; letter-spacing: -.07em; }
-  .outro-frame .line { margin-top: 56px; color: rgba(244,239,230,.6); font-size: 14px; }
-  .outro-frame .foot { position: absolute; left: 72px; bottom: 44px; color: rgba(244,239,230,.5); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+const css = `
+  @font-face { font-family: Fraunces; src: url(data:font/woff2;base64,${font('fraunces')}) format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: Inter; src: url(data:font/woff2;base64,${font('inter')}) format('woff2'); font-weight: 100 900; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1920px; height: 1080px; overflow: hidden; color: #f4efe6; font-family: Inter, sans-serif; }
+  .caption { position: absolute; left: 192px; width: 1536px; top: 924px; height: 130px; display: grid; place-items: center; text-align: center; font-size: 32px; line-height: 1.42; letter-spacing: -.01em; text-wrap: balance; }
+  h1 { font-family: Fraunces, serif; font-weight: 360; letter-spacing: -.065em; line-height: .86; }
+  .kicker { color: #e69b7d; font-size: 21px; font-weight: 600; letter-spacing: .02em; }
+  .photo { position: absolute; padding: 18px; background: #f4efe6; box-shadow: 0 34px 80px rgba(0,0,0,.45); animation: settle 1.5s cubic-bezier(.2,.7,.2,1) both; }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @keyframes settle { from { opacity: 0; transform: translateY(70px) rotate(0deg); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+  .rise { animation: rise 1.1s cubic-bezier(.2,.7,.2,1) both; }
 `;
+const page_ = (body, background = '#1c1916') => `<!doctype html><html><head><style>${css} body { background: ${background}; }</style></head><body>${body}</body></html>`;
 
-function titleFrame(segment) {
-  const teacup = dataUrl('public/samples/01-teacup.jpg');
-  const hands = dataUrl('public/samples/03-hands-and-thimble.jpg');
-  const button = dataUrl('public/samples/06-button.jpg');
-  return `<!doctype html><html><head><style>${styleBase}</style></head><body>
-    <div class="frame title-frame">
-      <div class="glow"></div>
-      <div class="left">
-        <div class="brandline"><span class="arch"><i></i></span>The Keep<span class="sub">a captioned walkthrough</span></div>
-        <div class="kicker">AWS Amplify Your Ideas Competition · #personal-expression</div>
-        <h1>The Keep</h1>
-        <p class="tagline">A private museum of what you keep.</p>
-        <p class="meta">Your objects. Your words. Your voice. Nothing leaves the browser.</p>
-      </div>
-      <div class="photo p1"><img src="${teacup}" alt="" /></div>
-      <div class="photo p2"><img src="${hands}" alt="" /></div>
-      <div class="photo p3"><img src="${button}" alt="" /></div>
-      <div class="rule"></div>
-      <div class="caption">${escapeHtml(segment.voice)}</div>
-    </div>
-  </body></html>`;
-}
-
-function imageFrame(segment) {
-  const image = dataUrl(segment.image);
-  const topCaption = ['03-ritual', '04-eye'].includes(segment.id);
-  const position = segment.id === '08-build' ? 'shot shot-contain' : 'shot';
-  const scrim = topCaption ? 'top' : 'bottom';
-  const caption = topCaption ? 'top' : 'bottom';
-  return `<!doctype html><html><head><style>${styleBase}</style></head><body>
-    <div class="frame">
-      <img class="${position}" src="${image}" alt="" />
-      ${topCaption ? '' : `<div class="scrim ${scrim}"></div>`}
-      <div class="caption ${caption}">${escapeHtml(segment.voice)}</div>
-    </div>
-  </body></html>`;
-}
-
-function outroFrame(segment) {
-  return `<!doctype html><html><head><style>${styleBase}</style></head><body>
-    <div class="frame outro-frame">
-      <div class="halo"></div>
-      <div class="halo two"></div>
-      <div class="content">
-        <div class="kicker">The Keep · #personal-expression</div>
-        <h1>What would you keep?</h1>
-        <p class="line">A captioned walkthrough for the AWS Amplify Your Ideas Competition.</p>
-      </div>
-      <div class="foot">Built with the AWS Amplify skill in the AWS Agent Toolkit · React + Vite · AWS Amplify Gen 3</div>
-    </div>
-  </body></html>`;
-}
-
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-
-for (const segment of segments) {
-  const html = segment.visual === 'title' ? titleFrame(segment) : segment.visual === 'outro' ? outroFrame(segment) : imageFrame(segment);
-  await page.setContent(html, { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: resolve(frameDir, `${segment.id}.png`) });
-}
-
-await browser.close();
-
-const audioList = [];
-const frameList = [];
-const durations = [];
-for (const segment of segments) {
-  const aiff = voiceFile(segment);
-  const wav = resolve(audioDir, `${segment.id}.wav`);
-  if (!existsSync(aiff)) {
-    execFileSync('say', ['-v', 'Samantha', '-r', '160', '-o', aiff, segment.voice], { stdio: 'ignore' });
+// ---------------------------------------------------------------- narration
+let preview = false;
+const voices = segments.map(({ id, voice }) => {
+  if (rehearse) return 0;
+  const recorded = resolve(out, 'voice', `${id}.wav`);
+  const wav = resolve(out, 'audio', `${id}.wav`);
+  let source = recorded;
+  if (!existsSync(recorded)) {
+    preview = true;
+    source = resolve(out, 'audio', `${id}.aiff`);
+    run('say', ['-v', 'Samantha', '-r', '165', '-o', source, voice]);
   }
-  execFileSync('ffmpeg', ['-y', '-i', aiff, '-af', 'apad=pad_dur=0.65', '-ar', '44100', '-ac', '2', wav], { stdio: 'ignore' });
-  const duration = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', wav], { encoding: 'utf8' }).trim());
-  durations.push({ id: segment.id, duration });
-  audioList.push(`file '${wav}'`);
-  frameList.push(`file '${resolve(frameDir, `${segment.id}.png`)}'`, `duration ${duration.toFixed(3)}`);
+  run('ffmpeg', ['-y', '-i', source, '-ar', '48000', '-ac', '1', wav]);
+  return Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', wav]).trim());
+});
+
+// ---------------------------------------------------------------- recording
+const browser = await chromium.launch({
+  channel: 'chrome',
+  headless: true,
+  args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required']
+});
+
+/** A visible pointer. It is a popover, so it can sit above an open dialog. */
+function installPointer() {
+  const start = () => {
+    const pointer = document.createElement('div');
+    pointer.popover = 'manual';
+    pointer.style.cssText = 'position:fixed;inset:auto;left:0;top:0;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none;width:26px;height:32px;transform:translate(900px,560px)';
+    pointer.innerHTML = '<svg width="26" height="32" viewBox="0 0 26 32"><path d="M2 2 L2 25 L8.2 19.4 L12.4 29 L16.6 27.2 L12.5 17.8 L21 17.4 Z" fill="#1c1916" stroke="#fbf8f2" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    document.body.append(pointer);
+    const raise = () => { if (pointer.matches(':popover-open')) pointer.hidePopover(); pointer.showPopover(); };
+    raise();
+    addEventListener('mousemove', (event) => { pointer.style.transform = `translate(${event.clientX}px,${event.clientY}px)`; }, true);
+    new MutationObserver((changes) => {
+      if (changes.some((change) => change.target !== pointer && change.target.nodeName === 'DIALOG')) raise();
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  };
+  if (document.body) start(); else addEventListener('DOMContentLoaded', start);
 }
-frameList.push(`file '${resolve(frameDir, `${segments[segments.length - 1].id}.png`)}'`);
-writeFileSync(resolve(audioDir, 'list.txt'), `${audioList.join('\n')}\n`);
-writeFileSync(resolve(outDir, 'frames.txt'), `${frameList.join('\n')}\n`);
-writeFileSync(resolve(outDir, 'durations.json'), JSON.stringify(durations, null, 2));
 
-const fullAudio = resolve(audioDir, 'full-voice.wav');
-execFileSync('ffmpeg', ['-y', '-f', 'concat', '-safe', '0', '-i', resolve(audioDir, 'list.txt'), '-c:a', 'pcm_s16le', fullAudio], { stdio: 'ignore' });
+async function actor(options = {}) {
+  const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: WINDOW.width / VIEW.width, permissions: ['microphone'], ...options });
+  context.setDefaultTimeout(10_000);
+  await context.addInitScript(installPointer);
+  const page = await context.newPage();
+  page.on('dialog', (dialog) => void dialog.accept());
+  let at = { x: 900, y: 560 };
+  return {
+    page,
+    async glide(locator, ms = 650) {
+      const box = await locator.boundingBox();
+      const to = { x: box.x + Math.min(box.width / 2, 140), y: box.y + box.height / 2 };
+      const steps = Math.max(8, Math.round(ms / 16));
+      for (let step = 1; step <= steps; step += 1) {
+        const t = step / steps;
+        const ease = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+        await page.mouse.move(at.x + (to.x - at.x) * ease, at.y + (to.y - at.y) * ease);
+        await sleep(12);
+      }
+      at = to;
+    },
+    async press(locator, ms) {
+      await this.glide(locator, ms);
+      await sleep(140);
+      await page.mouse.down();
+      await sleep(70);
+      await page.mouse.up();
+    },
+    async type(locator, text, delay = 34) {
+      await this.press(locator, 420);
+      await page.keyboard.type(text, { delay });
+    },
+    /** Scrolls the page, or a panel inside it, at an even pace. */
+    async scroll(distance, ms, selector = null) {
+      await page.evaluate(([distance, ms, selector]) => new Promise((done) => {
+        const target = selector ? document.querySelector(selector) : document.scrollingElement;
+        const from = target.scrollTop;
+        const begin = performance.now();
+        const tick = (now) => {
+          const t = Math.min(1, (now - begin) / ms);
+          const ease = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+          target.scrollTo({ top: from + distance * ease, behavior: 'instant' });
+          if (t < 1) requestAnimationFrame(tick); else done();
+        };
+        requestAnimationFrame(tick);
+      }), [distance, ms, selector]);
+    },
+    /** Scrolls until the element sits a little below the top of its panel (or of the page). */
+    async reveal(locator, ms, selector = null, below = 96) {
+      const distance = await locator.evaluate((node, [selector, below]) => {
+        const edge = selector ? document.querySelector(selector).getBoundingClientRect().top : 0;
+        return node.getBoundingClientRect().top - edge - below;
+      }, [selector, below]);
+      await this.scroll(distance, ms, selector);
+    }
+  };
+}
 
-const output = resolve(outDir, 'the-keep-walkthrough.mp4');
-execFileSync('ffmpeg', [
-  '-y', '-f', 'concat', '-safe', '0', '-i', resolve(outDir, 'frames.txt'), '-i', fullAudio,
-  '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
-  '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', output
-], { stdio: 'inherit' });
+/** Records one scene in real time and returns a silent clip of exactly its length. */
+async function film(id, page, seconds, action, overlay) {
+  if (rehearse) {
+    const start = Date.now();
+    try {
+      await action();
+    } finally {
+      await page.screenshot({ path: resolve(work, `rehearsal-${id}.png`) });
+    }
+    console.log(`${id}  action ${((Date.now() - start) / 1000).toFixed(1)} s`);
+    return { clip: '', length: 0 };
+  }
+  const cdp = await page.context().newCDPSession(page);
+  const frames = [];
+  cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    frames.push({ data, time: metadata.timestamp });
+    void cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => undefined);
+  });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 94, maxWidth: FULL.width, maxHeight: FULL.height, everyNthFrame: 1 });
+  await sleep(350);
+  const begin = Date.now() / 1000;
+  await action();
+  const spent = Date.now() / 1000 - begin;
+  if (spent < seconds) await sleep((seconds - spent) * 1000);
+  const length = Math.max(seconds, spent + 0.4);
+  if (spent > seconds) console.log(`  ${id}: the action needs ${spent.toFixed(1)} s, the voice ${seconds.toFixed(1)} s`);
+  await sleep(400);
+  await cdp.send('Page.stopScreencast');
+  await cdp.detach();
 
-// A reviewable title card for the Builder Center project.
-writeFileSync(resolve(outDir, 'the-keep-by-the-numbers.json'), JSON.stringify({
-  segments: durations,
-  totalSeconds: durations.reduce((total, item) => total + item.duration, 0)
-}, null, 2));
-console.log('DONE', output);
-for (const item of durations) console.log(item.id, item.duration.toFixed(2));
-console.log('TOTAL', durations.reduce((total, item) => total + item.duration, 0).toFixed(2));
+  const first = Math.max(0, frames.findLastIndex((frame) => frame.time <= begin));
+  const used = frames.slice(first).filter((frame, index) => index === 0 || frame.time < begin + length);
+  if (!used.length) throw new Error(`${id}: nothing was recorded`);
+  const list = [];
+  used.forEach((frame, index) => {
+    const file = resolve(work, `${id}-${String(index).padStart(5, '0')}.jpg`);
+    writeFileSync(file, Buffer.from(frame.data, 'base64'));
+    const from = index === 0 ? begin : frame.time;
+    const to = index + 1 < used.length ? used[index + 1].time : begin + length;
+    list.push(`file '${file}'`, `duration ${Math.max(0.001, to - from).toFixed(4)}`);
+    if (index + 1 === used.length) list.push(`file '${file}'`);
+  });
+  const concat = resolve(work, `${id}.txt`);
+  writeFileSync(concat, `${list.join('\n')}\n`);
+  const clip = resolve(work, `${id}.mp4`);
+  const input = ['-f', 'concat', '-safe', '0', '-i', concat];
+  const encode = ['-t', length.toFixed(3), '-r', String(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', clip];
+  if (overlay) {
+    run('ffmpeg', ['-y', ...input, '-loop', '1', '-i', overlay, '-filter_complex',
+      `[0:v]fps=${FPS},scale=${WINDOW.width}:${WINDOW.height}:flags=lanczos,pad=${FULL.width}:${FULL.height}:${WINDOW.x}:${WINDOW.y}:color=0x1c1916[app];[app][1:v]overlay=shortest=1,format=yuv420p`, ...encode]);
+  } else {
+    run('ffmpeg', ['-y', ...input, '-vf', `fps=${FPS},scale=${FULL.width}:${FULL.height}:flags=lanczos,format=yuv420p`, ...encode]);
+  }
+  console.log(`${id}  ${length.toFixed(1)} s  ${used.length} frames`);
+  return { clip, length };
+}
+
+// ---------------------------------------------------------------- scenes
+const keeper = await actor();
+const guest = await actor();
+const cards = await (await browser.newContext({ viewport: FULL })).newPage();
+const link = {};
+
+async function sealInBackground(day) {
+  const { page } = keeper;
+  await page.locator('.seal-cta button').click();
+  if (day) {
+    await page.getByText('Not before a certain day').click();
+    await page.getByTestId('seal-day').fill(day);
+  }
+  await page.getByTestId('seal-message').fill('For Anna, when the boxes are unpacked.');
+  await page.getByTestId('seal-submit').click();
+  await page.getByTestId('seal-link').waitFor();
+  const value = await page.getByTestId('seal-link').inputValue();
+  await page.getByRole('button', { name: 'Done' }).click();
+  return value;
+}
+
+const isoDay = (daysAhead) => {
+  const date = new Date(Date.now() + daysAhead * 86_400_000);
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+};
+
+const settle = (page) => page.evaluate(() => document.fonts.ready).then(() => sleep(300));
+
+const scenes = {
+  '01-title': {
+    card: page_(`
+      <div style="position:absolute;left:120px;top:196px;width:960px">
+        <p class="kicker rise">AWS Amplify Your Ideas Competition · #personal-expression</p>
+        <h1 class="rise" style="margin:34px 0 40px;font-size:236px;animation-delay:.15s">The Keep</h1>
+        <p class="rise" style="font-family:Fraunces,serif;font-size:50px;font-style:italic;letter-spacing:-.03em;animation-delay:.3s">A private museum of small things.</p>
+      </div>
+      <div class="photo" style="left:1120px;top:120px;width:500px;height:400px;transform:rotate(-5deg);animation-delay:.25s;z-index:2"><img src="${dataUrl('public/samples/01-teacup.jpg')}" alt=""></div>
+      <div class="photo" style="left:1430px;top:330px;width:360px;height:440px;transform:rotate(5deg);animation-delay:.45s;z-index:1"><img src="${dataUrl('public/samples/03-hands-and-thimble.jpg')}" alt=""></div>
+      <div class="photo" style="left:1080px;top:520px;width:370px;height:300px;transform:rotate(2deg);animation-delay:.65s;z-index:3"><img src="${dataUrl('public/samples/06-button.jpg')}" alt=""></div>`)
+  },
+  '02-why': {
+    actor: keeper,
+    before: async ({ page }) => { await page.goto(URL_, { waitUntil: 'networkidle' }); await settle(page); },
+    action: async ({ scroll }, seconds) => { await sleep(2600); await scroll(1330, 3600); await sleep(Math.max(0, seconds - 9600) ); await scroll(830, 2400); }
+  },
+  '03-eye': {
+    actor: keeper,
+    before: async ({ page }) => { await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await sleep(300); },
+    action: async (me) => {
+      const { page } = me;
+      await me.press(page.getByRole('button', { name: /Start my own cabinet/i }).first(), 700);
+      await page.locator('.dialog-card').waitFor();
+      await sleep(900);
+      await page.getByTestId('object-photo-input').setInputFiles('public/samples/01-teacup.jpg');
+      await page.getByTestId('vision-suggestions').waitFor({ timeout: 60_000 });
+      const words = await page.getByTestId('vision-suggestions').innerText();
+      if (!/mixing bowl/i.test(words)) throw new Error(`The narration says "mixing bowl", the model said: ${words}`);
+      await sleep(1100);
+      await me.reveal(page.getByTestId('vision-suggestions'), 1100, '.form-scroll', 190);
+      await me.glide(page.getByTestId('vision-suggestions').getByRole('button').first(), 800);
+    }
+  },
+  '04-memory': {
+    actor: keeper,
+    action: async (me) => {
+      const { page } = me;
+      await me.reveal(page.getByTestId('vision-suggestions'), 500, '.form-scroll', 20);
+      await me.type(page.getByTestId('object-name'), 'The cup from the first winter', 36);
+      await me.reveal(page.getByTestId('object-name'), 600, '.form-scroll', 60);
+      await me.type(page.getByTestId('object-story'), 'She wrapped it in a scarf and carried it across three borders.', 26);
+    },
+    after: async ({ page }) => {
+      await page.getByTestId('object-date').fill('c. 1795');
+      await page.getByTestId('object-place').fill('Prague');
+    }
+  },
+  '05-exhibition': {
+    actor: keeper,
+    action: async (me) => {
+      const { page } = me;
+      await me.press(page.getByTestId('save-object'), 600);
+      await page.locator('.dialog-card').waitFor({ state: 'detached' });
+      await sleep(700);
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await sleep(900);
+      await me.reveal(page.locator('.object-row').first(), 3000);
+    }
+  },
+  '06-fragile': {
+    actor: keeper,
+    action: async (me) => {
+      const { page } = me;
+      await me.press(page.getByRole('button', { name: 'About', exact: true }), 700);
+      await page.locator('.about-dialog').waitFor();
+      await sleep(1400);
+      await me.scroll(150, 1600, '.about-body');
+    },
+    after: async ({ page }) => {
+      await page.keyboard.press('Escape');
+      link.open = await sealInBackground();
+      link.later = await sealInBackground(isoDay(56));
+      await page.locator('.seal-cta').scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.querySelector('.seal-cta').scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.waitForFunction(() => !document.querySelector('.toast.is-visible'));
+    }
+  },
+  '07-seal': {
+    actor: keeper,
+    action: async (me) => {
+      const { page } = me;
+      await me.press(page.locator('.seal-cta button'), 700);
+      await page.locator('.seal-dialog').waitFor();
+      await sleep(900);
+      await me.press(page.getByText('Not before a certain day'), 600);
+      await page.getByTestId('seal-day').fill(isoDay(56));
+      await sleep(400);
+      await me.type(page.getByTestId('seal-message'), 'For Anna, when the boxes are unpacked.', 30);
+      await me.press(page.getByTestId('seal-submit'), 600);
+      await page.getByTestId('seal-done').waitFor();
+    }
+  },
+  '08-not-yet': {
+    actor: guest,
+    before: async ({ page }) => { await page.goto(link.later); await page.getByRole('heading', { level: 1, name: 'Not yet.' }).waitFor(); await settle(page); },
+    action: async () => undefined
+  },
+  '09-open': {
+    actor: guest,
+    before: async ({ page }) => { await page.goto('about:blank'); await page.goto(link.open); await page.getByTestId('open-box-button').waitFor(); await settle(page); },
+    action: async (me) => {
+      const { page } = me;
+      await sleep(900);
+      await me.press(page.getByTestId('open-box-button'), 900);
+      await page.getByTestId('box-message').waitFor();
+      await sleep(1700);
+      await me.reveal(page.getByTestId('box-message'), 1800, null, 250);
+      await sleep(1200);
+      await me.reveal(page.locator('.object-row').first(), 1800);
+    }
+  },
+  '10-build': { card: page_(`<img src="${dataUrl('docs/ARCHITECTURE.png')}" alt="" style="position:absolute;left:287px;top:0;width:1346px;height:913px">`) },
+  '11-outro': {
+    card: page_(`
+      <div style="position:absolute;left:120px;top:300px;width:1500px">
+        <h1 class="rise" style="font-size:206px">What would you keep?</h1>
+        <p class="rise" style="margin-top:64px;font-size:34px;animation-delay:.35s">the-keep-museum.amplify.app</p>
+        <p class="rise" style="margin-top:14px;color:rgba(244,239,230,.62);font-size:24px;animation-delay:.5s">AWS Amplify Gen 3 and Amazon S3 · #personal-expression</p>
+      </div>`),
+    seconds: 4
+  }
+};
+
+const clips = [];
+for (const [index, { id, voice }] of segments.entries()) {
+  const scene = scenes[id];
+  const seconds = Math.max(scene.seconds ?? 0, voices[index] + PAUSE);
+  if (scene.card) {
+    const caption = id === '11-outro' ? '' : `<div class="caption">${escapeHtml(voice)}</div>`;
+    await cards.setContent('<body style="background:#1c1916"></body>');
+    clips.push({ id, ...(await film(id, cards, seconds, () => cards.setContent(scene.card.replace('</body>', `${caption}</body>`), { waitUntil: 'load' }))) });
+    continue;
+  }
+  const overlay = resolve(work, `${id}-overlay.png`);
+  await cards.setContent(page_(`<div style="position:absolute;left:${WINDOW.x}px;top:${WINDOW.y}px;width:${WINDOW.width}px;height:${WINDOW.height}px;border-radius:12px;box-shadow:0 0 0 2000px #1c1916"></div><div class="caption">${escapeHtml(voice)}</div>`, 'transparent'));
+  await cards.evaluate(() => document.fonts.ready);
+  await cards.screenshot({ path: overlay, omitBackground: true });
+  await scene.before?.(scene.actor);
+  clips.push({ id, ...(await film(id, scene.actor.page, seconds, () => scene.action(scene.actor, seconds * 1000), overlay)) });
+  await scene.after?.(scene.actor);
+}
+await browser.close();
+if (rehearse) process.exit(0);
+
+// ---------------------------------------------------------------- cut
+const sounds = clips.map(({ id, length }) => {
+  const padded = resolve(work, `${id}.wav`);
+  run('ffmpeg', ['-y', '-i', resolve(out, 'audio', `${id}.wav`), '-af', `adelay=250,apad`, '-t', length.toFixed(3), '-ar', '48000', '-ac', '2', padded]);
+  return padded;
+});
+writeFileSync(resolve(work, 'video.txt'), clips.map(({ clip }) => `file '${clip}'`).join('\n'));
+writeFileSync(resolve(work, 'sound.txt'), sounds.map((file) => `file '${file}'`).join('\n'));
+const target = resolve(out, preview ? 'the-keep-preview.mp4' : 'the-keep-walkthrough.mp4');
+run('ffmpeg', ['-y', '-f', 'concat', '-safe', '0', '-i', resolve(work, 'video.txt'), '-f', 'concat', '-safe', '0', '-i', resolve(work, 'sound.txt'),
+  '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', target]);
+const total = clips.reduce((sum, clip) => sum + clip.length, 0);
+writeFileSync(resolve(out, 'durations.json'), `${JSON.stringify({ totalSeconds: Number(total.toFixed(2)), scenes: clips.map(({ id, length }) => ({ id, seconds: Number(length.toFixed(2)) })) }, null, 2)}\n`);
+console.log(`${preview ? 'PREVIEW, do not publish (system voice)' : 'DONE'}  ${target}  ${total.toFixed(1)} s`);

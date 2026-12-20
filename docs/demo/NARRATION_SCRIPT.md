@@ -1,32 +1,22 @@
-# The Keep — demo narration script
+# Demo video
 
-**Video:** [the-keep-walkthrough.mp4](the-keep-walkthrough.mp4)  
-**Duration:** 1:25.25  
-**Resolution / codec:** 1440×900, H.264 + AAC  
-**Narration:** synthetic macOS `say` voice (Samantha, rate 160). **This is not
-a human voice.** The owner may use this version or, preferably, re-record the
-same script in their own voice with [RECORDER_SCRIPT.md](RECORDER_SCRIPT.md).
+`scripts/make-demo.mjs` films the running app and cuts the video. Scenes 2 to 9 are
+live recordings of the real app, in real time. The words are in
+`scripts/demo-narration.json` and appear as captions.
 
-This film is a captioned walkthrough edited from real, live captures of the
-running app and the committed architecture diagram. It is not a continuous
-screen recording. The first line contains the verbal mention required by the
-AWS rules.
+| # | On screen | Narration |
+|---|---|---|
+| 01 | Title card | This film was made for the AWS Amplify Your Ideas Competition. The Keep is a private museum for the small things you want to remember. |
+| 02 | The sample exhibition, scrolling | Most family history is not in an archive. It is in a cup, a child's shoe, a button. When a home is cleared, the story often leaves with the object. |
+| 03 | Adding a photograph, with the real suggestions | So you add a photograph. A small image model, running inside your browser, offers a first word. It is often wrong. It called this teacup a mixing bowl. |
+| 04 | Typing the name and the story | You give it its real name, and you write down the memory that makes it yours. You can add your voice, too. |
+| 05 | The finished cabinet | The app hangs your cabinet like an exhibition. Up to seven objects, because this is a cabinet, not a storage unit. |
+| 06 | The About dialog | All of it stays in this browser. That is private. It is also fragile. Clear the browser, and the museum is gone. |
+| 07 | Sealing a copy for a certain day | So you can seal a copy. Your browser locks it, and only the locked box goes to Amazon S3. The key stays in your link, in the part that browsers never send to a server. |
+| 08 | The link before its day | Choose a day, and the box stays shut until then, even if someone moves their clock. |
+| 09 | Opening a box in a second browser | When the day comes, the link unlocks it, in the browser of the person you gave it to. AWS never sees a title, a picture, or a word. |
+| 10 | The architecture drawing | The Keep was built with the AWS Amplify skill from the AWS Agent Toolkit. One static site, one small server, and one private bucket that empties itself. |
+| 11 | End card | What would you keep? |
 
-| # | Time | Visual | Narration / burned-in caption |
-|---:|---|---|---|
-| 1 | 0:00–0:08 | Dark title card with the three specimen photographs | This film was made for the AWS Amplify Your Ideas Competition. The Keep is a private museum of the small things you want to remember. |
-| 2 | 0:08–0:18 | The public exhibition hero on the sample cabinet | Most family history is not in an archive. It is in a cup, a child's shoe, a button. When a home is cleared, the story often leaves with the object. |
-| 3 | 0:18–0:28 | The add-object form: photograph, name, date, place, story, voice note | The Keep asks for one clear photograph of up to seven objects, a name, and the memory that makes it yours. You can add a thirty second voice note too. |
-| 4 | 0:28–0:39 | The Keeper's Eye label lane with "mixing bowl" and "cup" | A small image model runs in your browser and suggests labels. It is often wrong. It called this teacup a mixing bowl. Its words are only suggestions. Yours are the ones that stay. |
-| 5 | 0:39–0:48 | The About / privacy dialog | Everything lives in this tab. Photos, audio, stories. No account, no upload, no analytics, and no paid API. |
-| 6 | 0:48–0:56 | The sample exhibition with the first object label | Then the app turns your cabinet into an exhibition with museum labels, a cover, and a print stylesheet for a paper catalogue. |
-| 7 | 0:56–1:09 | The self-contained exported catalogue | Or download one self-contained HTML file with every image and voice note embedded. Because there is no cloud, the download is the backup. Keep it, email it, or share it. No server, no expiring link. |
-| 8 | 1:09–1:23 | The architecture diagram | The Keep is built with the AWS Amplify skill in the AWS Agent Toolkit, using React and Vite, and runs as a static site on AWS Amplify Gen 3. No backend. That is the point. Nothing leaves the tab. |
-| 9 | 1:23–1:25 | Dark end card: "What would you keep?" | What would you keep? |
-
-Total: **85.25 seconds**, including 0.65-second pauses after each segment.
-
-The edit was rendered with `scripts/make-demo.mjs` from
-`scripts/demo-narration.json`; the intermediate frames are in `frames/`. The
-video itself is the deliverable. Do not upload the 1:25 cut as a human-voiced
-demo; it is a synthetic draft.
+The film names the competition in its first sentence and stays under three minutes.
+The narration is a synthetic voice, not a person.

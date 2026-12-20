@@ -1,36 +1,25 @@
-# AI-assistance disclosure
+# How AI was used
 
-The Keep was built for the AWS Amplify Your Ideas Competition by Tomas Jan
-Gebhardt, with an AI coding agent (DeepSeek Harness) doing the implementation,
-test writing, visual design, documentation drafting, and screenshot capture at
-his direction. The owner is responsible for the account, the live deployment,
-the final review, the video recording, and the submission.
+The Keep was entered in the AWS Amplify Your Ideas Competition by Tomas Jan
+Gebhardt. AI coding agents did the building, at his request:
 
-What the AI did:
+- **DeepSeek Harness** designed and wrote the first version: the app, its tests,
+  the documentation, the first article and the first video.
+- **Claude Code** added the sealed copy (encryption, server, bucket template,
+  screens and tests), redrew the architecture, and rewrote this documentation,
+  the article and the video.
 
-- wrote the React/TypeScript application, styles, and PWA asset list;
-- installed and followed the `aws-amplify` skill in the AWS Agent Toolkit;
-- wrote the unit tests and Playwright browser tests and ran them;
-- produced the architecture diagram, captured the real UI screenshots, and
-  drafted the submission copy and article;
-- generated the synthetic narration draft with macOS `say` for the demo.
+Both followed the `aws-amplify` skill from the AWS Agent Toolkit. See
+[docs/proof/agent-toolkit-transcript.txt](docs/proof/agent-toolkit-transcript.txt).
 
-What the owner should review or replace:
+The owner holds the accounts, approves what is published, and is responsible for
+the submission.
 
-- the narrated video (the included synthetic narration is disclosed and is not
-  a human voice; re-record with `docs/demo/NARRATION_SCRIPT.md` before upload);
-- the live URL and final public links in the article and Builder Center project;
-- any personal preferences, claims, or wording in the article and demo;
-- the public GitHub repository, the AWS account, and the deployment.
+**AI inside the app.** The Keeper's Eye is a MobileNet image classifier that runs
+in the browser with TensorFlow.js. Its weights are static files on the same site.
+No photograph, voice note or text is sent to a model.
 
-On-device AI: the optional label suggestions use a MobileNet v2 image classifier
-running in the browser with TensorFlow.js. The image labels are suggestions, not
-facts about the object. The model weights are served as a static file from the
-Amplify deployment; no photograph or audio is sent to a model server.
-
-No AI-generated images are used. The sample object images and metadata are
-open-access works from the Art Institute of Chicago (CC0); the first-person
-sample memories are written examples and are marked "Example story" in the UI.
-
-This disclosure should be kept with the public repository and referenced in the
-Builder Center article.
+**Content.** No generated images are used. The sample objects are open-access works
+(CC0) from the Art Institute of Chicago. The memories beside them are invented and
+marked "Example story" in the app. The narration in the demo video is a synthetic
+voice.
