@@ -8,9 +8,9 @@ has already been made.
 
 - **Project title:** The Keep — a private museum of what you keep
 - **Category tag (choose exactly one):** `#personal-expression`
-- **Live Amplify URL:** [PASTE THE URL PRINTED BY `aws amplifygen3 deploy -e production`]
-- **Public GitHub repository:** [PASTE PUBLIC REPO URL]
-- **Demo video:** [PASTE PUBLIC YOUTUBE OR VIMEO URL]
+- **Live Amplify URL:** https://the-keep-museum.amplify.app
+- **Public GitHub repository:** https://github.com/tommysBreakthroughs/the-keep
+- **Demo video:** https://youtu.be/p-zA_3hmOfA
 - **Builder Center article:** [PUBLISHED ARTICLE URL — this file contains the article text]
 
 **Short description (project card):**
@@ -203,9 +203,9 @@ Chicago and are credited in the repository and in the app.
 
 ## Try it
 
-- Live app: [PASTE LIVE AMPLIFY URL]
-- Code: [PASTE PUBLIC GITHUB URL]
-- Video: [PASTE PUBLIC VIDEO URL]
+- Live app: https://the-keep-museum.amplify.app
+- Code: https://github.com/tommysBreakthroughs/the-keep
+- Video: https://youtu.be/p-zA_3hmOfA
 - Category: #personal-expression
 
 ## AI-assistance disclosure
