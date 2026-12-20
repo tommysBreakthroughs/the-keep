@@ -95,6 +95,9 @@ npm ci
 npm run shelf        # the box server with an in-memory store, port 4174
 npm run dev          # the app, http://127.0.0.1:5173
 npm run verify       # unit tests, production build, browser tests
+
+# the same browser tests against the live site
+KEEP_URL=https://the-keep-museum.amplify.app npm run test:e2e
 ```
 
 Without `npm run shelf` the app works as usual and sealing says it is switched off.

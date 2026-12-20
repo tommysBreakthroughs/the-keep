@@ -93,3 +93,37 @@ What the skill changed in the design:
 $ npm run build:amplify
 > adapter-nodejs build --entrypoint server/index.mjs --route /api --static-dir dist
 Packaged static-with-api (compute: default) into .amplify.
+
+
+--------------------------------------------------------------------------------
+Deployment of the second build
+Captured: 2026-12-20 (Europe/Prague), AWS CloudShell, region eu-north-1
+The account number is left out.
+
+$ aws cloudformation create-stack --stack-name the-keep-boxes --template-body file://keep-boxes.yaml
+$ aws cloudformation wait stack-create-complete --stack-name the-keep-boxes
+CREATE_COMPLETE the-keep-boxes-shelf-uy4wzz7xxj6q
+
+$ aws amplifygen3 integration connect s3 --name keep_boxes --id the-keep-boxes-shelf-uy4wzz7xxj6q --app the-keep-museum --env preview
+✓ Created S3 integration 'keep_boxes' (arn:aws:s3:::the-keep-boxes-shelf-uy4wzz7xxj6q)
+✓ Connected to preview
+$ aws amplifygen3 integration connect --name keep_boxes --app the-keep-museum --env production
+
+$ aws amplifygen3 deploy --env preview
+DeploymentID 25tev53ojr created in Environment preview!
+  ✓ Built in 20s
+  ✓ Deployed in 8.5s
+  ✓ Deployment succeeded! (31s)
+
+The preview was checked with the browser tests (8 passed) before the next step.
+
+$ aws amplifygen3 deploy --env production
+DeploymentID kbkr1fskct created in Environment production!
+  ✓ Built in 21s
+  ✓ Deployed in 8.8s
+  ✓ Deployment succeeded! (32s)
+✓ https://the-keep-museum.amplify.app answers 200
+
+$ aws amplifygen3 deployment get --id 25tev53ojr --env preview --output json   (SessionPolicy, the S3 part)
+"Action": ["s3:DeleteObject", "s3:GetObject", "s3:ListBucket", "s3:PutObject"]
+"Resource": ["arn:aws:s3:::the-keep-boxes-shelf-uy4wzz7xxj6q", "arn:aws:s3:::the-keep-boxes-shelf-uy4wzz7xxj6q/*"]

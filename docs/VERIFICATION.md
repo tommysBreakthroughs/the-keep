@@ -70,12 +70,27 @@ bucket created from `infra/keep-boxes.yaml`:
 
 `cfn-lint` has no findings on the template.
 
+## On AWS
+
+The app went to the preview environment first, was checked there, and then went to
+production. On the live address, with the real S3 bucket:
+
+- `KEEP_URL=https://the-keep-museum.amplify.app npm run test:e2e`: 8 passed.
+- Every step in the table above got the same answer. The 3.9 MB box took 1.4 seconds
+  to seal and 0.6 seconds to open.
+- A box that should open in 91 days, a box over 4 MB, and a request that came from
+  another website were refused.
+- An opened box is sent with `cache-control: no-store`, and a destroyed one is gone
+  at once.
+- The permissions the server runs with, read back from the deployment: get, put,
+  delete and list on this one bucket, its own logs, and its own cache.
+
 ## Not checked
 
 - Nobody outside the project has used the app yet.
 - Safari and Firefox.
 - Voice notes were recorded with Chrome's test microphone, not a real one.
-- S3 Lifecycle has not deleted a real box yet. The first ones are due 30 days after
-  they were sealed. The server refuses expired boxes on its own in any case.
+- S3 Lifecycle has not deleted a real box yet, because none is old enough. The rules
+  are active, and the server refuses expired boxes on its own in any case.
 - The optional `Dockerfile` serves the static app only. It is not used on AWS and was
   not built.
