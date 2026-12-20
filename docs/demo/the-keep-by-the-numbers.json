@@ -1,0 +1,41 @@
+{
+  "segments": [
+    {
+      "id": "01-title",
+      "duration": 8.508345
+    },
+    {
+      "id": "02-why",
+      "duration": 9.791247
+    },
+    {
+      "id": "03-ritual",
+      "duration": 9.485669
+    },
+    {
+      "id": "04-eye",
+      "duration": 11.258231
+    },
+    {
+      "id": "05-private",
+      "duration": 9.19161
+    },
+    {
+      "id": "06-exhibition",
+      "duration": 7.788571
+    },
+    {
+      "id": "07-catalogue",
+      "duration": 13.343764
+    },
+    {
+      "id": "08-build",
+      "duration": 14.15288
+    },
+    {
+      "id": "09-outro",
+      "duration": 1.732154
+    }
+  ],
+  "totalSeconds": 85.25247099999999
+}

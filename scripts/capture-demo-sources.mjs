@@ -1,0 +1,18 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
+await page.locator('.object-row').first().scrollIntoViewIfNeeded();
+await page.waitForTimeout(600);
+await page.screenshot({ path: 'docs/demo/source/sample-exhibition.png' });
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.getByRole('button', { name: /Start my own cabinet/i }).first().click();
+await page.getByRole('dialog').waitFor();
+await page.getByTestId('object-photo-input').setInputFiles('public/samples/01-teacup.jpg');
+await page.locator('.photo-preview').waitFor();
+await page.getByTestId('object-name').fill('The tea cup that crossed an ocean');
+await page.getByTestId('object-story').fill('She wrapped it in a scarf and carried it across three borders. It arrived without a chip.');
+await page.getByRole('button', { name: 'Cancel' }).click();
+await page.waitForTimeout(300);
+console.log('demo source screenshots done');
+await browser.close();

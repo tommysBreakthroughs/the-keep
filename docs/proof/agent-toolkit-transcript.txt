@@ -1,0 +1,72 @@
+AWS Amplify Agent Toolkit — proof of installation and use
+Captured: 2026-12-20 (Europe/Prague)
+Agent: DeepSeek Harness coding agent
+
+$ aws --version
+aws-cli/2.44.5 Python/3.14.10 Darwin/27.2.0 exe/arm64
+
+$ AWS_REGION=us-east-1 aws agent-toolkit add-skill --skill-name aws-amplify --agent universal
+  Installed aws-amplify (v3) to Universal (Codex, Devin, Gemini CLI, OpenCode, Windsurf) — ~/.agents/skills.
+
+$ AWS_REGION=us-east-1 aws agent-toolkit list-installed-skills
+{
+    "skills": [
+        {
+            "agent": "Universal (Codex, Devin, Gemini CLI, OpenCode, Windsurf)",
+            "name": "aws-amplify",
+            "path": "/Users/tommy/.agents/skills/aws-amplify/SKILL.md"
+        }
+    ]
+}
+
+
+$ AWS_REGION=us-east-1 aws amplifygen3 help
+AMPLIFYGEN3()							 AMPLIFYGEN3()
+
+NAME
+     amplifygen3 -
+
+DESCRIPTION
+     Build, deploy, and manage web apps on Amplify.
+
+     To get started, run aws amplifygen3 create in your app directory. It
+     creates the app and its IAM roles, and writes an amplify.jsonc file with
+     the app settings. Then run aws amplifygen3 deploy to deploy the app, by
+     default the app gets deployed to the preview environment.
+
+SYNOPSIS
+
+	amplifygen3
+
+OPTIONS
+     None
+
+AVAILABLE COMMANDS
+     o access-control - Manage app access control and identity-provider
+       config.
+
+     o app - Manage the cloud app itself (get, list, edit, delete).
+
+     o backend - Work with a cloud environment's backend (keys, seed).
+
+     o branch - Inspect and delete an environment's backend branches.
+
+
+Skill files installed at: ~/.agents/skills/aws-amplify
+Skill metadata: {"version": "v3"} (from ~/.agents/skills/aws-amplify/.aws-skill-metadata)
+
+References read and used for this build:
+  references/getting-started.md — Gen 3 prerequisites, create and deploy
+  references/core-app.md — amplify.jsonc fields and deployment model
+  references/core-routes.md — spa_fallback and routing rules
+  references/deployment-deploy.md — deploy flow and verification
+
+How the guidance appears in the shipped project:
+  amplify.jsonc uses the Gen 3 schema from core-app.md.
+  It sets deploy.install, deploy.build, deploy.output_directory, spa_fallback.
+  deploy.install is npm ci; deploy.build is npm run build; output is dist.
+  No backend block was added because the app deliberately keeps all user content local.
+
+No AWS credentials were configured in this build session.
+No app, environment, DNS record, or billable resource was created.
+No deployment, upload, publication, or submission was made.

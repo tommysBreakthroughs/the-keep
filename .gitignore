@@ -1,0 +1,15 @@
+node_modules
+.eval/
+dist
+.amplify
+.env*
+.secrets/
+amplify.local.json
+test-results
+playwright-report
+.DS_Store
+*.tsbuildinfo
+
+docs/demo/audio/
+docs/demo/*.mp4
+docs/OWNER_UPLOAD_CHECKLIST.md
