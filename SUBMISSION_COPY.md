@@ -95,9 +95,9 @@ It runs on the AWS free plan, so it costs $0 today. The app also has hard limits
 
 ## Try it
 
-- Live app: https://the-keep-museum.amplify.app
-- Code: https://github.com/tommysBreakthroughs/the-keep
-- Video: https://youtu.be/uvTGHiL7DWE
+- Live app: [https://the-keep-museum.amplify.app](https://the-keep-museum.amplify.app)
+- Code: [https://github.com/tommysBreakthroughs/the-keep](https://github.com/tommysBreakthroughs/the-keep)
+- Video: [https://youtu.be/uvTGHiL7DWE](https://youtu.be/uvTGHiL7DWE)
 - Category: #personal-expression
 
 ## How AI was used
