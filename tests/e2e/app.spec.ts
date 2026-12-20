@@ -36,12 +36,12 @@ test('the sample cabinet renders, is accessible, and exports itself', async ({ p
   expect(errors).toEqual([]);
 });
 
-test('a visitor can build, record, edit and keep a cabinet locally', async ({ page }) => {
+test('a visitor can build, record, edit and keep a cabinet locally', async ({ page, baseURL }) => {
   const errors = collectErrors(page);
   const externalRequests: string[] = [];
   page.on('request', (request) => {
     const url = request.url();
-    if (/^https?:/i.test(url) && !url.startsWith('http://127.0.0.1:4173/')) externalRequests.push(url);
+    if (/^https?:/i.test(url) && !url.startsWith(`${baseURL}/`)) externalRequests.push(url);
   });
   await page.goto('/');
   await page.getByRole('button', { name: /Start my own cabinet/i }).first().click();

@@ -1,7 +1,7 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const SITE = 'http://127.0.0.1:4173';
+const SITE = process.env.KEEP_URL?.replace(/\/$/, '') ?? 'http://127.0.0.1:4173';
 
 type Sent = { method: string; url: string; headers: string; body: Buffer };
 
